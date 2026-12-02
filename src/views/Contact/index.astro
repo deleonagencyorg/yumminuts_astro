@@ -22,6 +22,15 @@ const offices = contactPage?.offices ?? [];
 const firstOffice = offices[0];
 const officesByCode = Object.fromEntries(offices.map((office) => [office.countryCode, office]));
 const locationUnavailableText = locale === 'es' ? 'Ubicación no disponible' : 'Location not available';
+
+// Meta information
+const title = locale === 'es' ? 'Contacto' : 'Contact';
+const metaDescription = contact.description;
+console.log('headerColorConfig in Contact:', headerColorConfig);
+const headerColors = {
+  backgroundColor: '#FE5A00',
+  textColor: '#FFFFFF'
+};
 ---
   <div class=" w-[100%] mx-auto ">
         <Breadcrumb bgColor="bg-white" textColor="text-black" hoverColor="hover:text-black" />
@@ -33,9 +42,9 @@ const locationUnavailableText = locale === 'es' ? 'Ubicación no disponible' : '
       
       <!-- Left Column - Contact Info -->
     <div class="w-[100%] lg:w-[40%] pl-8 lg:pl-16 flex flex-col justify-center h-[100%] lg:h-[600px]">
-        <h2 class="text-black font-heading text-4xl uppercase md:text-4xl lg:text-5xl font-bold mb-6">
-          {contactPage.title}
-        </h2>
+        <h1 class="text-black font-heading text-4xl uppercase md:text-4xl lg:text-5xl font-bold mb-6">
+          {locale === 'es' ? 'Contáctanos' : 'Contact us'}
+        </h1>
         
         <p class="text-gray font-sans text-2xl lg:text-lg mb-8 leading-relaxed ">
           {contactPage.description}
@@ -57,7 +66,7 @@ const locationUnavailableText = locale === 'es' ? 'Ubicación no disponible' : '
       <!-- Tabs and Office Info -->
       <div class="flex flex-col mb-4">
         <h3 class="text-black md:text-4xl text-4xl font-heading uppercase font-bold mb-4 flex items-center justify-left ml-9 gap-1">
-          <span class="font-heading">{contactPage?.officesTitle}</span>
+          <span class="font-heading">{contact.offices.title}</span>
         </h3>
         <!-- Office Details -->
         <div class="order-2 w-[95%] md:w-[80%] mx-auto">

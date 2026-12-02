@@ -40,17 +40,38 @@ const pageImage = page?.ogImage?.seoUrl ?? page?.ogImage?.originalUrl ?? '';
     />
     <meta name="keywords" content={page?.metaKeywords || ''}>
     <meta name="author" content="Yummi Nuts">
-
-    <!-- Structured Data - se mantiene igual porque no viene del CMS -->
+    <link
+      rel="preload"
+      href="https://snack.yummiespromociones.com/yumminuts/yumminutsvideo.mp4"
+      as="video"
+      type="video/mp4"
+      fetchpriority="high"
+    />
+    <!-- Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "Yummi Nuts",
-      "url": "https://yumminuts.com",
-      "logo": pageImage,
-      "description": pageDescription,
+      "alternateName": "Yummi Nuts",
+      "url": "https://www.yumminuts.com",
+      "logo": "https://snack.yummiespromociones.com/SnacksyummiesAssets/YNUTS_LOGO2_COLOR.webp",
+      "description": lang === 'es' ? "Marca líder de snacks en Centroamérica. Taqueritos, Zambos, Ranchitas. Calidad y sabor inigualable." : "Leading snack brand in Central America. Taqueritos, Zambos, Ranchitas. Unmatched quality and flavor.",
       "foundingDate": "1990",
-      "areaServed": ["Honduras","Guatemala","El Salvador","Nicaragua","Costa Rica","República Dominicana"],
+      "areaServed": [
+        "Honduras",
+        "Guatemala", 
+        "El Salvador",
+        "Nicaragua",
+        "Costa Rica",
+        "República Dominicana"
+      ],
+      "brand": [
+        {
+          "@type": "Brand",
+          "name": "Yummi Nuts",
+          "url": "https://www.yumminuts.com"
+        }
+      ],
       "sameAs": [
         "https://www.facebook.com/yummi.nuts/",
         "https://www.instagram.com/yummi.nuts/"
@@ -74,9 +95,27 @@ const pageImage = page?.ogImage?.seoUrl ?? page?.ogImage?.originalUrl ?? '';
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "Yummi Nuts",
-      "url": "https://yumminuts.com",
-      "description": pageDescription,
-      "inLanguage": lang === 'es' ? "es-ES" : "en-US"
+      "url": "https://www.yumminuts.com",
+      "description": lang === 'es' ? "Sitio web oficial de Yummi Nuts, la marca líder de snacks en Centroamérica" : "Official website of Yummi Nuts, the leading snack brand in Central America",
+      "inLanguage": lang === 'es' ? "es-ES" : "en-US",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": `https://www.yumminuts.com/${lang}/search?q={search_term_string}`,
+        "query-input": "required name=search_term_string"
+      }
+    })}></script>
+    
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": lang === 'es' ? "Inicio" : "Home",
+          "item": `https://www.yumminuts.com/${lang}`
+        }
+      ]
     })}></script>
   </Fragment>
   <HomePageContent cmsBanners={page?.banners ?? null} />

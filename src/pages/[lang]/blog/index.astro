@@ -7,13 +7,11 @@ export async function getStaticPaths() {
   const locales = ['en', 'es'];
   return locales.map((locale) => ({
     params: { lang: locale },
-    props: { currentLang: locale as Locale }
+    props: { currentLang: locale as Locale },
   }));
 }
 
 const { currentLang } = Astro.props;
-const news = await getAllNews(currentLang);
-const blogPosts = news.map((item) => ({ ...item, summary: item.excerpt }));
 ---
 
-<BlogListing blogPosts={blogPosts} currentLang={currentLang} />
+<BlogListing currentLang={currentLang} />

@@ -1,7 +1,7 @@
 {
   "meta": {
     "home": {
-      "title": "Enjoy your Yummi Nuts at any time",
+      "title": "Yummi Nuts | Peanuts and nuts for every moment",
       "description": "We believe that taking care of your body is not just a trend, it's a lifestyle. That's why Yummi Nuts shares important information about your health and some tips to keep taking care of your body and enjoying your favorite snacks."
     },
     "contact": {
@@ -66,8 +66,19 @@
     "slider": [
       {
         "id": "slide1",
-        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/banner_yummi_en.webp",
-        "mobile": "https://snack.yummiespromociones.com/yumminuts/homemobile.png",
+        "type": "video",
+        "desktop": "https://snack.yummiespromociones.com/yumminuts/yumminutsvideo.mp4",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Videovertical-home-mov.webm",
+        "alt": "Yummi Nuts",
+        "title": "",
+        "description": "",
+        "link": ""
+      },
+      {
+        "id": "slide2",
+        "desktop": "https://snack.yummiespromociones.com/SnacksyummiesAssets/YNUTS_BANNERS_DESKTOP3.webp",
+        "mobile": "https://snack.yummiespromociones.com/SnacksyummiesAssets/YNUTS_BANNERS_MOBILE_nuevo.webp",
+        "alt": "Yumminuts",
         "title": "",
         "description": "",
         "link": "#"
@@ -100,7 +111,7 @@
       }
     ],
     "healthPage": {
-      "title": "Activate your mind and body with Yummi Nuts",
+      "title": "Activate your mind and body",
       "description": "Lorem Ipsum Dolor It",
       "image": "https://snack.yummiespromociones.com/yumminuts/home-salud.png",
       "slider": [
@@ -131,55 +142,55 @@
         {
           "id": "video1",
           "url": "https://www.youtube.com/embed/AVOMZkoahhw",
-          "thumbnail": "https://snack.yummiespromociones.com/yumminuts/Alimentacion-1.png",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap1.webp",
           "title": "Natalia and YummiNuts tell us about Mindful Eating"
         },
         {
           "id": "video2",
           "url": "https://www.youtube.com/embed/jV8qCeP-Fp0",
-          "thumbnail": "https://snack.yummiespromociones.com/yumminuts/Alimentacion-2.png",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap2.webp",
           "title": "Mindful Eating with Yummi Nuts"
         },
         {
           "id": "video3",
           "url": "https://www.youtube.com/embed/RZWuIvyxjiY",
-          "thumbnail": "https://snack.yummiespromociones.com/yumminuts/Alimentacion-3.png",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap3.webp",
           "title": "The Role of Carbohydrates in Your Diet"
         },
         {
           "id": "video4",
           "url": "https://www.youtube.com/embed/KzgnTHbebzc",
-          "thumbnail": "https://snack.yummiespromociones.com/yumminuts/Alimentacion-4.png",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap4.webp",
           "title": "Proteins in Our Diet"
         },
         {
           "id": "video5",
           "url": "https://www.youtube.com/embed/sYBax1yU3j8",
-          "thumbnail": "https://snack.yummiespromociones.com/yumminuts/Alimentacion-5.png",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap5.webp",
           "title": "How Much Do I Need to Eat?"
         },
         {
           "id": "video6",
           "url": "https://www.youtube.com/embed/T2nWko83keI",
-          "thumbnail": "https://snack.yummiespromociones.com/yumminuts/Alimentacion-6.png",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap6.webp",
           "title": "How to Recognize Hunger Signals?"
         },
         {
           "id": "video7",
           "url": "https://www.youtube.com/embed/zdNXdG9AsS8",
-          "thumbnail": "https://snack.yummiespromociones.com/yumminuts/Alimentacion-7.png",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap7.webp",
           "title": "Hunger Triggers"
         },
         {
           "id": "video8",
           "url": "https://www.youtube.com/embed/j0nJbP00V9c",
-          "thumbnail": "https://snack.yummiespromociones.com/yumminuts/Alimentacion-8.png",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap8.webp",
           "title": "Am I Really Hungry?"
         },
         {
           "id": "video10",
           "url": "https://www.youtube.com/embed/cRQ2LjO1syo",
-          "thumbnail":"https://snack.yummiespromociones.com/yumminuts/Tennis-Video.jpg",
+          "thumbnail": "https://snack.yummiespromociones.com/SnacksyummiesAssets/Cap9.webp",
           "title": "Recharge Your Energy with Yummi Nuts"
         }
       ]
@@ -240,32 +251,32 @@
       "instagramPosts": [
         {
           "id": "post1",
-          "postUrl": "https://www.instagram.com/reel/DZGa_XHgtNi/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-          "embedUrl": "https://www.instagram.com/reel/DZGa_XHgtNi/embed",
+          "postUrl": "https://www.instagram.com/reel/DgSsXcXhdxx/?avpt=MzRlODBiNWFlZA==",
+          "embedUrl": "https://www.instagram.com/reel/DgSsXcXhdxx/embed",
           "imageUrl": "https://snack.yummiespromociones.com/yumminuts/instagram-1.jpg",
           "fallbackImage": "/images/instagram-fallback-1.jpg",
           "alt": "Yummi Nuts Instagram Post 1"
         },
         {
           "id": "post2",
-          "postUrl": "https://www.instagram.com/reel/DX9hSVeAPPf/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-          "embedUrl": "https://www.instagram.com/reel/DX9hSVeAPPf/embed",
+          "postUrl": "https://www.instagram.com/reel/DgREAI7gRqD/?avpt=MzRlODBiNWFlZA==",
+          "embedUrl": "https://www.instagram.com/reel/DgREAI7gRqD/embed",
           "imageUrl": "https://snack.yummiespromociones.com/yumminuts/instagram-2.jpg",
           "fallbackImage": "/images/instagram-fallback-2.jpg",
           "alt": "Yummi Nuts Instagram Post 2"
         },
         {
           "id": "post3",
-          "postUrl": "https://www.instagram.com/reel/DXzOBOhD4j6/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-          "embedUrl": "https://www.instagram.com/reel/DXzOBOhD4j6/embed",
+          "postUrl": "https://www.instagram.com/reel/DgNNJfMtIGf/?knvt=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==",
+          "embedUrl": "https://www.instagram.com/reel/DgNNJfMtIGf/embed",
           "imageUrl": "https://snack.yummiespromociones.com/yumminuts/instagram-3.jpg",
           "fallbackImage": "/images/instagram-fallback-3.jpg",
           "alt": "Yummi Nuts Instagram Post 3"
         },
         {
           "id": "post4",
-          "postUrl": "https://www.instagram.com/reel/DWpZ91vFMR_/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==",
-          "embedUrl": "https://www.instagram.com/reel/DWpZ91vFMR_/embed",
+          "postUrl": "https://www.instagram.com/reel/DgK4h3YxTaE/?lqvp=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==",
+          "embedUrl": "https://www.instagram.com/reel/DgK4h3YxTaE/embed",
           "imageUrl": "https://snack.yummiespromociones.com/yumminuts/instagram-4.jpg",
           "fallbackImage": "/images/instagram-fallback-4.jpg",
           "alt": "Yummi Nuts Instagram Post 4"
@@ -303,12 +314,12 @@
   "messagetop":[
     {
       "id":"1",
-      "title":"💛 Snacks that are good for you and taste even better! Welcome to Yummi Nuts. 🌿🥜",
+      "title":"✨ December is enjoyed guilt-free with all the flavor of Yummi Nuts. 🥜",
       "link":""
     },
     {
       "id":"2",
-      "title":"🌻 Discover natural snacks that nourish and delight. 🥜✨",
+      "title":"🔥 Legends of flavor from day one.",
       "link":""
     }
   ],

@@ -4,8 +4,7 @@ import { setLocale, type Locale } from '../../../i18n/i18n';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import SEO from '../../../components/SEO.astro';
 import RecipeDetail from '../../../views/Recipes/Detail/index.astro';
-import { getAllRecipes } from '../../../services/api/recipes';
-import { config } from '../../../i18n/config';
+import { recipeExcerpt } from '../../../lib/seo';
 
 export async function getStaticPaths() {
   const locales = config.supportedLocales as Locale[];
@@ -39,18 +38,7 @@ const pageImage = typeof recipe?.ogImage === 'string'
     ?? recipe?.image 
     ?? 'https://snack.yummiespromociones.com/snacksyummies/default-recipe.jpg';
 ---
-<MainLayout title={recipe?.title || 'Receta'}>
-  <Fragment slot="head">
-    <SEO
-      currentLang={currentLang}
-      title={recipe?.title}
-      description={recipe?.description || recipe?.title}
-      canonicalUrl={`https://snacksyummies.com/${currentLang}/recetas/${recipeId}`}
-      imageUrl={typeof recipe?.image === 'string'
-        ? recipe.image
-        : recipe?.image?.url ?? 'https://snack.yummiespromociones.com/snacksyummies/yumminuts-receta.webp'}
-    />
-  </Fragment>
-  <RecipeDetail currentLang={currentLang} recipeId={recipeId} recipe={recipe} 
-  />
+
+<MainLayout title={recipe.title} description={recipeExcerpt(recipe)} image={recipe.image}>
+  <RecipeDetail currentLang={currentLang} recipeId={recipeId} />
 </MainLayout>

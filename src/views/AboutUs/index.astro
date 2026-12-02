@@ -19,24 +19,54 @@ export interface Props {
   headerColorConfig: HeaderColorConfig;
 }
 
-const { currentLang: propLang, headerColorConfig } = Astro.props;
-const currentLang: Locale = propLang || getLocale() || 'es';
+// Interfaz para contenido 
+interface AboutUsContent {
+  title: string;
+  subtitle: string;
+  intro: string;
+  items: Array<{
+    year: string;
+    image: string;
+    text: string;
+  }>;
+  conclusion: string;
+}
 
-const siteTexts = await getSiteTexts(currentLang);
-const timeline = await getContentList('about-us-timeline', currentLang);
+const { currentLang, headerColorConfig } = Astro.props;
 
-const title = text(siteTexts, 'about_us.title');
-const metaDescription = text(siteTexts, 'meta.about_us.description');
+// Get translations from common.json
+const title = t('about_us.title', { namespace: 'common', locale: currentLang });
+const metaDescription = t('meta.about_us.description', { namespace: 'common', locale: currentLang });
+// Cargar todas las traducciones de aboutus.json de forma estática
+const translationModules = import.meta.glob('../../locales/*/aboutus.json', { eager: true });
 
-const historyTitle = text(siteTexts, 'about_us.title');
-const historySubtitle = text(siteTexts, 'about_us.subtitle');
-const historyIntro = text(siteTexts, 'about_us.intro');
-const historyConclusion = text(siteTexts, 'about_us.conclusion');
-const historyItems = (timeline?.items ?? []).map((item) => ({
-  year: item.title,
-  image: item.imageUrl,
-  text: item.description,
-}));
+// Función para obtener la traducción con fallback
+function getTranslation(lang: string): AboutUsContent {
+  // Buscar la traducción para el idioma actual
+  const translationPath = `../../locales/${lang}/aboutus.json`;
+  let content = translationModules[translationPath];
+  if (!content) {
+    console.warn(`No se encontró traducción para "${lang}", usando fallback "es"`);
+    const fallbackPath = '../../locales/es/aboutus.json';
+    content = translationModules[fallbackPath];
+  }
+  if (!content) {
+    console.error(`No se encontró traducción para ${lang} ni fallback en español`);
+    return {} as AboutUsContent;
+  }
+  
+  return content as AboutUsContent;
+}
+
+// Obtener el contenido de aboutus.json
+const aboutUsContent = getTranslation(currentLang);
+
+// Extraer propiedades del contenido
+const historyTitle = aboutUsContent.title;
+const historySubtitle = aboutUsContent.subtitle;
+const historyIntro = aboutUsContent.intro;
+const historyItems = aboutUsContent.items;
+const historyConclusion = aboutUsContent.conclusion;
 
 // Video and image URLs for hero section
 const videoUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/YUMMIES_INSTITUCIONAL_1920X1080.webm';

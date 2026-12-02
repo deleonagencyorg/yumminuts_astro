@@ -2,10 +2,8 @@
 // src/pages/[lang]/products/[productId].astro
 import { setLocale, type Locale } from '../../../i18n/i18n';
 import MainLayout from '../../../layouts/MainLayout.astro';
-import SEO from '../../../components/SEO.astro';
 import ProductDetail from '../../../views/Products/Detail/index.astro';
-import { getAllProducts } from '../../../services/api/products';
-import { config } from '../../../i18n/config';
+import { productJsonLd } from '../../../lib/seo';
 
 export async function getStaticPaths() {
   const locales = config.supportedLocales as Locale[];
@@ -28,17 +26,11 @@ const { lang, productId } = Astro.params;
 setLocale(lang as Locale);
 ---
 
-<MainLayout title={product?.name || 'Product'}>
-  <Fragment slot="head">
-    <SEO
-      currentLang={currentLang}
-      title={product?.name}
-      description={product?.description || product?.name}
-      canonicalUrl={`https://snacksyummies.com/${currentLang}/products/${productId}`}
-      imageUrl={typeof product?.image === 'string'
-        ? product.image
-        : product?.image?.url ?? 'https://snack.yummiespromociones.com/snacksyummies/yumminuts-producto.webp'}
-    />
-  </Fragment>
-  <ProductDetail currentLang={currentLang} productId={productId} product={product} />
+<MainLayout
+  title={product.name}
+  description={product.description || product.name}
+  image={product.image || product.sizes?.[0]?.image}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(productJsonLd(product, Astro.url.pathname))} />
+  <ProductDetail currentLang={currentLang} productId={productId} />
 </MainLayout>

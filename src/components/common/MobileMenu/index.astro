@@ -100,6 +100,27 @@ const closeMenuLabel = navigation?.closeMenuLabel || 'Close main menu';
         centered={false}
       />
     </div>
+
+    <div class="mt-auto flex space-x-4">
+      {socialMedia && Object.entries(socialMedia).map(([key, social]) => {
+        const sm = social as { name: string; url: string; alt?: string; iconUrl?: string };
+        return (
+          <a href={sm.url} target="_blank" rel="noopener noreferrer" title={sm.name} aria-label={sm.name} class="text-white hover:text-gray-300">
+            <span class="sr-only">{sm.name}</span>
+            {sm.iconUrl && (
+              <LocalizedImage
+                assetKey={sm.iconUrl}
+                alt={sm.alt || sm.name}
+                class="h-6 w-6 filter invert"
+                width={24}
+                height={24}
+                loading="lazy"
+              />
+            )}
+          </a>
+        );
+      })}
+    </div>
   </div>
 </div>
 
