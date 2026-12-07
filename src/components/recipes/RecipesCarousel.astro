@@ -1,11 +1,25 @@
 ---
 import RecipeCardCarousel from './RecipeCardCarousel.astro';
 import { getLocale } from '../../i18n/i18n';
-import { getAllRecipes} from '../../services/api/recipes';   
-import type { Recipe } from '../../services/api/types';
+import { getAllRecipes } from '../../services/api/recipes';
 
 // Import all recipe files dynamically (use static glob and filter by lang)
 const currentLang = getLocale();
+interface Recipe {
+  id: string;
+  title: string;
+  image: string;
+  hover_image?: string;
+  preparation_time: number;
+  category?: string;
+  category_en?: string;
+  categories?: string[];
+  categories_en?: string[];
+  difficulty?: string;
+  servings?: number;
+  rating?: number;
+  slug?: string;
+}
 
 // Optional items can be passed from parent (e.g., related recipes)
 export interface Props {
@@ -15,16 +29,34 @@ export interface Props {
   limit?: number; // limitar el número de recetas mostradas
 }
 
-const {
-  textButton = currentLang === 'es' ? 'Ver Todas' : 'View All',
-  items,
-  limit
-} = Astro.props as { textButton?: string; items?: any[]; limit?: number };
+const { items, limit } = Astro.props as { textButton?: string; items?: any[]; limit?: number };
+const requestedButton = Astro.props.textButton;
+const textButton = typeof requestedButton === 'string' && requestedButton.trim()
+  ? requestedButton.trim()
+  : (currentLang === 'es' ? 'Ver Todas' : 'View All');
 
 // If items provided, use them; otherwise load all by lang
+function recipeImage(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object' && 'url' in value) {
+    const url = (value as { url?: string }).url;
+    return url || '';
+  }
+  return '';
+}
+
 let recipeItems: Recipe[] = Array.isArray(items) ? (items as unknown as Recipe[]) : [];
 if (!recipeItems.length) {
-  recipeItems = await getAllRecipes(currentLang);
+  const cmsRecipes = await getAllRecipes(currentLang);
+  recipeItems = cmsRecipes.map((recipe) => ({
+    id: recipe.id,
+    slug: recipe.slug || recipe.id,
+    title: recipe.title,
+    image: recipeImage(recipe.image),
+    preparation_time: recipe.preparation_time ?? 0,
+    category: recipe.category,
+    difficulty: recipe.difficulty,
+  }));
 }
 
 // Aplicar límite si está definido
@@ -47,10 +79,9 @@ function getCategoryKey(recipe: any): string {
   );
   const key = String(raw || '').trim().toLowerCase();
   // mapear posibles variaciones a claves conocidas
-  if (['breakfast', 'desayuno', 'desayunos'].includes(key)) return 'breakfast';
-  // Mapear brunch a snacks según la taxonomía del proyecto
+  if (['breakfast', 'desayuno', 'desayunos', 'breakfats'].includes(key)) return 'breakfast';
   if ([
-    'snack', 'snacks', 'snack energeticos', 'snack energético', 'snack energéticos', 'snack-energeticos', 'energy snacks', 'brunch'
+    'snack', 'snacks', 'snack energeticos', 'snack energético', 'snack energéticos', 'snack-energeticos', 'energy snacks', 'brunch', 'merienda', 'meriendas'
   ].includes(key)) return 'snacks';
   if (['lunch', 'almuerzo', 'almuerzos'].includes(key)) return 'lunch';
   if (['dinner', 'cena', 'cenas'].includes(key)) return 'dinner';
@@ -115,12 +146,16 @@ const filterOptions = [
     </div>
     )}
 
-    {recipeItems.length === 0 ? (
-      <p class="text-center text-gray-500 py-8">
-        {currentLang === 'es' ? 'No hay recetas disponibles en este momento.' : 'No recipes available at this time.'}
-      </p>
-    ) : (
-    <>
+    <!-- Filtros desktop: botones -->
+    {!providedMode && (
+    <div class="hidden md:flex md:justify-center md:gap-2.5 mb-6 px-4 md:px-0" id="recipesFilters" data-recipes-filters-desktop>
+      {filterOptions.map((option) => (
+        <button type="button" data-filter={option.key} class="filter-btn w-full text-center px-4 py-2 rounded-md bg-secondary text-primary font-bold hover:text-primary hover:bg-secondary hover:opacity-100 transition-colors border border-white ring-2 ring-brown">
+          {option.label}
+        </button>
+      ))}
+    </div>
+    )}
      
     <!-- Carousel de recetas - MOBILE (1 por slide) - Solo visible en mobile -->
     <div class="recipes-carousel-mobile relative md:hidden">
@@ -131,7 +166,8 @@ const filterOptions = [
               {group.map((recipe: any) => (
                 <div class="recipe-slide w-full" data-category={getCategoryKey(recipe)}>
                   <RecipeCardCarousel
-                    image={typeof recipe.image === 'string' ? recipe.image : recipe.image?.url ?? ''}
+                    image={recipeImage(recipe.image)}
+                    hoverImage={recipeImage(recipe.hover_image) || recipeImage(recipe.image)}
                     title={recipe.title}
                     time={`${recipe.preparation_time}MIN`}
                     id={recipe.id}
@@ -172,7 +208,8 @@ const filterOptions = [
           {recipeItems.map((recipe, index) => (
             <div class="recipe-slide flex-shrink-0" data-index={index} data-category={getCategoryKey(recipe)}>
               <RecipeCardCarousel
-                image={typeof recipe.image === 'string' ? recipe.image : recipe.image?.url ?? ''}
+                image={recipeImage(recipe.image)}
+                hoverImage={recipeImage(recipe.hover_image) || recipeImage(recipe.image)}
                 title={recipe.title}
                 time={`${recipe.preparation_time}MIN`}
                 id={recipe.id}

@@ -10,18 +10,25 @@ interface Props {
   form?: ContactFormView;
 }
 
-const { currentLang, form } = Astro.props;
+const { currentLang, form: formProp } = Astro.props;
 
-const locale = currentLang || getLocale();
+const locale = currentLang || getLocale(Astro.url);
 
+const form = formProp;
+if (!form?.contactReason?.label) {
+  throw new Error('CMS contact form required');
+}
+
+// Get localized labels for fields not in CMS form config
 const countryLabel = locale === 'es' ? 'País' : 'Country';
+const departmentLabel = locale === 'es' ? 'Departamento/Estado' : 'Department/State';
 const cityLabel = locale === 'es' ? 'Ciudad' : 'City';
 const countryPlaceholder = locale === 'es' ? 'Selecciona tu país' : 'Select your country';
 const departmentPlaceholder = locale === 'es' ? 'Primero selecciona un país' : 'First select a country';
 const contactReasonPlaceholder = locale === 'es' ? 'Selecciona el tipo de consulta' : 'Select the type of inquiry';
 const writeCountryPlaceholder = locale === 'es' ? 'ESCRIBE TU PAÍS' : 'WRITE YOUR COUNTRY';
 const writeCityPlaceholder = locale === 'es' ? 'ESCRIBE TU CIUDAD' : 'WRITE YOUR CITY';
-const messagePlaceholder = contact.form.message.placeholder;
+const messagePlaceholder = form.message.placeholder;
 
 // Get API configuration from environment variables
 const apiHost = import.meta.env.PUBLIC_CONTACT_API_HOST || 'https://api-crm.yummiespromociones.com/api';
@@ -104,7 +111,6 @@ const options = dynamicOptions[locale];
   }
 </style>
 
-{form && (
 <div 
   class="bg-cover bg-center bg-no-repeat rounded-2xl p-8" 
   style="background-image: url('https://snack.yummiespromociones.com/yumminuts/form-bg.png')" 
@@ -132,18 +138,29 @@ const options = dynamicOptions[locale];
         <!-- Contact Reason Dropdown -->
         <div class="flex-1">
           <label class="block font-rockeby font-bold text-primary text-base uppercase mb-2.5">
-            {form.contactReason.label}{form.contactReason.required ? ' *' : ''}
+            {form.contactReason.label} *
           </label>
           <select 
             name="contactReason" 
             id="contactReasonSelect"
-            required={form.contactReason.required}
+            required
             class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-full bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
           >
             <option value="">{contactReasonPlaceholder}</option>
-            {form.contactReason.options.map((reason) => (
-              <option value={reason.value}>{reason.label}</option>
-            ))}
+            {locale === 'es' ? (
+              // En español, mostrar todas las opciones incluido "Soy un ganador"
+              dynamicOptions.es.contactReason.map((reason) => (
+                <option value={reason}>{reason}</option>
+              ))
+            ) : (
+              // En inglés, mostrar solo las opciones que tienen texto (filtrar vacías)
+              dynamicOptions.en.contactReason.map((reason, index) => {
+                if (reason) { // Solo mostrar si tiene texto
+                  return <option value={dynamicOptions.es.contactReason[index]}>{reason}</option>;
+                }
+                return null;
+              })
+            )}
           </select>
         </div>
 
@@ -198,12 +215,12 @@ const options = dynamicOptions[locale];
         <!-- Name -->
         <div class="flex-1">
           <label class="block font-rockeby font-bold text-primary text-base uppercase mb-2.5">
-            {form.fullName.label}{form.fullName.required ? ' *' : ''}
+            {form.fullName.label} *
           </label>
           <input 
             type="text" 
             name="name" 
-            required={form.fullName.required}
+            required
             placeholder={form.fullName.placeholder}
             class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-full bg-transparent placeholder:text-primary placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
           />
@@ -215,12 +232,12 @@ const options = dynamicOptions[locale];
         <!-- Email -->
         <div class="flex-1">
           <label class="block font-rockeby font-bold text-primary text-base uppercase mb-2.5">
-            {form.email.label}{form.email.required ? ' *' : ''}
+            {form.email.label} *
           </label>
           <input 
             type="email" 
             name="email" 
-            required={form.email.required}
+            required
             placeholder={form.email.placeholder}
             class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-full bg-transparent placeholder:text-primary placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
           />
@@ -229,12 +246,11 @@ const options = dynamicOptions[locale];
         <!-- Phone -->
         <div class="flex-1">
           <label class="block font-rockeby font-bold text-primary text-base uppercase mb-2.5">
-            {form.phone.label}{form.phone.required ? ' *' : ''}
+            {form.phone.label}
           </label>
           <input 
             type="number" 
             name="phone" 
-            required={form.phone.required}
             placeholder={form.phone.placeholder}
             class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-full bg-transparent placeholder:text-primary placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
           />
@@ -244,11 +260,11 @@ const options = dynamicOptions[locale];
       <!-- Fila para comentario -->
       <div class="flex flex-col gap-2.5">
         <label class="block font-rockeby font-bold text-primary text-base uppercase">
-          {form.message.label}{form.message.required ? ' *' : ''}
+          {form.message.label} *
         </label>
         <textarea 
           name="message" 
-          required={form.message.required}
+          required
           rows="4"
           placeholder={form.message.placeholder}
           class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-[30px] bg-transparent placeholder:text-primary placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all resize-none"
@@ -273,7 +289,7 @@ const options = dynamicOptions[locale];
     </form>
   </div>
 </div>
-)}
+
 <!-- Success Modal -->
 <SuccessModal 
   title={locale === 'es' ? "¡Gracias por contactarnos!" : "Thank you for contacting us!"}

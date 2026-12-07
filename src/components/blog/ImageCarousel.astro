@@ -1,0 +1,45 @@
+---
+interface Props {
+  slides?: string[];
+  alt: string;
+  class?: string;
+}
+
+const { slides = [], alt, class: className = '' } = Astro.props;
+const images = slides.filter(Boolean);
+---
+
+{images.length > 0 && (
+  <div class:list={['relative w-full', className]} data-image-carousel>
+    <div class="overflow-hidden rounded-lg">
+      <div class="flex transition-transform duration-300" data-track>
+        {images.map((src) => (
+          <img src={src} alt={alt} class="w-full shrink-0 object-cover" loading="lazy" />
+        ))}
+      </div>
+    </div>
+    {images.length > 1 && (
+      <>
+        <button type="button" data-prev class="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 text-black rounded-full w-9 h-9 shadow" aria-label="Anterior">‹</button>
+        <button type="button" data-next class="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white/90 text-black rounded-full w-9 h-9 shadow" aria-label="Siguiente">›</button>
+      </>
+    )}
+  </div>
+)}
+
+<script>
+  document.querySelectorAll('[data-image-carousel]').forEach((root) => {
+    if (!(root instanceof HTMLElement) || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    const track = root.querySelector('[data-track]');
+    if (!(track instanceof HTMLElement) || track.children.length < 2) return;
+    const count = track.children.length;
+    let index = 0;
+    const go = (next: number) => {
+      index = (next + count) % count;
+      track.style.transform = `translateX(-${index * 100}%)`;
+    };
+    root.querySelector('[data-prev]')?.addEventListener('click', () => go(index - 1));
+    root.querySelector('[data-next]')?.addEventListener('click', () => go(index + 1));
+  });
+</script>

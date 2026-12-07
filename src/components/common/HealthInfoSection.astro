@@ -1,10 +1,13 @@
 ---
-import { getLocale } from '../../i18n/i18n';
+// src/components/common/ProteinSection.astro
+import { t, getLocale } from '../../i18n/i18n';
 import LazyImage from '../common/LazyImage.astro';
-import { getContentList } from '../../services/api/content-lists';
+import { getHealthIcons } from '../../services/api/health';
 
 const locale = getLocale();
-const healthInfo = await getContentList('health-info-icons', locale);
+const localeHealthInfo = t('assets.healthInfo', { locale });
+const cmsHealthInfo = await getHealthIcons(locale);
+const healthInfo = cmsHealthInfo.length ? cmsHealthInfo : localeHealthInfo;
 ---
 
 <div class="w-full px-4 sm:px-6 lg:px-8">

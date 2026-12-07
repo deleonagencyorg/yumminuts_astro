@@ -1,10 +1,11 @@
 ---
 // src/components/common/Footer/index.astro
-import type { Locale } from '../../../i18n/i18n';
-import { getRouteById } from '../../../config/routes';
+import { t, type Locale } from '../../../i18n/i18n';
+import { logos } from '../../../config/assets';
 import './styles.css';
 import Skeleton from './Skeleton.astro';
-import { getFooterLabels } from '../../../services/api/footer';
+import LazyImage from '../LazyImage.astro';
+import { getFooterLabels, getFooterLinks } from '../../../services/api/footer';
 import { getSocialMediaLinks } from '../../../services/api/social-media';
 
 export interface Props {
@@ -14,39 +15,68 @@ export interface Props {
 
 const { currentLang, loading = false } = Astro.props;
 
-const footer = await getFooterLabels(currentLang);
-
-const socialMedia = await getSocialMediaLinks(currentLang);
-const instagramUrl = socialMedia.find((sm) => sm.platform.toLowerCase() === 'instagram')?.url || '';
-const facebookUrl = socialMedia.find((sm) => sm.platform.toLowerCase() === 'facebook')?.url || '';
-
-function langPath(routeId: string): string {
-  const route = getRouteById(routeId);
-  if (!route) return `/${currentLang}`;
-  const slug = route.slugs[currentLang] || '';
-  return slug ? `/${currentLang}/${slug}` : `/${currentLang}`;
+function asText(value: unknown, fallback = ''): string {
+  return typeof value === 'string' && value.trim() ? value : fallback;
 }
+
+const footer = await getFooterLabels(currentLang);
+const footerLinks = await getFooterLinks(currentLang);
+const socialMedia = await getSocialMediaLinks(currentLang);
+
+const mainText = footer?.mainText || asText(t('footer.main_text', { namespace: 'common', locale: currentLang }));
+const description = footer?.description || asText(t('footer.description', { namespace: 'common', locale: currentLang }));
+const followUs = footer?.followUs || asText(t('footer.follow_us', { namespace: 'common', locale: currentLang }));
+const contactUs = footer?.contactUs || asText(t('footer.contact_us', { namespace: 'common', locale: currentLang }));
+const choose = footer?.choose || asText(t('footer.choose', { namespace: 'common', locale: currentLang }));
+const instagramText = footer?.instagramText || asText(t('footer.instagram_text', { namespace: 'common', locale: currentLang }));
+const facebookText = footer?.facebookText || asText(t('footer.facebook_text', { namespace: 'common', locale: currentLang }));
+const email = footer?.email || asText(t('footer.email', { namespace: 'common', locale: currentLang }));
+const copyrightText = footer?.copyright || asText(t('footer.copyright', { namespace: 'common', locale: currentLang }));
+const newsletterTitle = footer?.newsletter || asText(t('footer.newsletter', { namespace: 'common', locale: currentLang }));
+const newsletterDescription = footer?.newsletterDescription
+  || (currentLang === 'es' ? 'Únete a nuestra comunidad registrándote' : 'Join our community by registering');
+const newsletterButton = footer?.newsletterButton
+  || (currentLang === 'es' ? 'Regístrate' : 'Register');
+const homeLabel = footer?.home || asText(t('footer.home', { namespace: 'common', locale: currentLang }));
+const helpLabel = footer?.help || asText(t('footer.help', { namespace: 'common', locale: currentLang }));
+const contactColumnTitle = footer?.contactUs || (currentLang === 'es' ? 'Contacto' : 'Contact');
+
+const instagramUrl = socialMedia.find((item) => item.platform.toLowerCase() === 'instagram')?.url
+  || asText(t('social_media.instagram.url', { namespace: 'common', locale: currentLang }));
+const facebookUrl = socialMedia.find((item) => item.platform.toLowerCase() === 'facebook')?.url
+  || asText(t('social_media.facebook.url', { namespace: 'common', locale: currentLang }));
+const instagramIconUrl = t('social_media.instagram.iconUrl', { namespace: 'common', locale: currentLang });
+const facebookIconUrl = t('social_media.facebook.iconUrl', { namespace: 'common', locale: currentLang });
+const twitterUrl = t('social_media.twitter.url', { namespace: 'common', locale: currentLang });
+const twitterIconUrl = t('social_media.twitter.iconUrl', { namespace: 'common', locale: currentLang });
+const twitterText = t('social_media.twitter.text', { namespace: 'common', locale: currentLang });
+const youtubeUrl = t('social_media.youtube.url', { namespace: 'common', locale: currentLang });
+const youtubeIconUrl = t('social_media.youtube.iconUrl', { namespace: 'common', locale: currentLang });
+const youtubeText = t('social_media.youtube.text', { namespace: 'common', locale: currentLang });
+
+// Obtener el logo específico de Yumminuts desde brands.json
+const logoYumminuts = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/YNUTS_LOGO2_COLOR.webp';
 ---
 
 {loading ? (
   <Skeleton />
-) : footer ? (
+) : (
   <footer class="bg-secondary text-primary relative overflow-hidden py-8 md:py-16">
     <div class="container mx-auto px-4 md:px-6 py-4 md:py-8 flex flex-col md:flex-row items-start gap-8 md:gap-12 justify-center mb-8">
       <div class="flex flex-col gap-6 md:gap-8 items-start justify-start w-full md:w-auto">
         <div class="font-title font-normal text-primary w-full">
           <div class="flex flex-col gap-4 items-start justify-start">
             <h3 class="text-2xl md:text-3xl font-bold">
-              {footer.newsletter}
+              {newsletterTitle}
             </h3>
             <p class="text-base md:text-lg mb-2">
-              {currentLang === 'es' ? 'Únete a nuestra comunidad registrándote' : 'Join our community by registering'}
+              {newsletterDescription}
             </p>
           </div>
           <div class="mt-4 mb-8 w-full sm:w-auto md:mb-0">
             <a href="https://snacksyummies.com/es/yummiesone" target="_blank" rel="noopener noreferrer" 
                class="inline-block hover:underline hover:text-blue py-3 px-4 bg-[#A1C8EA] text-primary rounded text-center w-full sm:w-auto">
-              {currentLang === 'es' ? 'Regístrate' : 'Register'}
+              {newsletterButton}
             </a>
           </div>
         </div>
@@ -55,20 +85,26 @@ function langPath(routeId: string): string {
         <!-- Columna HOME -->
         <div class="flex flex-col gap-6 md:gap-8">
           <div class="font-title text-xl sm:text-2xl md:text-3xl font-bold text-primary">
-            {footer.home}
+            {homeLabel}
           </div>
           <div class="flex flex-col font-sans gap-3 md:gap-4 items-start justify-start text-primary text-base md:text-lg">
-            <a href={langPath('products')} class="hover:underline hover:text-blue">{footer.products}</a>
-            <a href={langPath('health')} class="hover:underline hover:text-blue">{footer.health}</a>
-            <a href={langPath('news')} class="hover:underline hover:text-blue">{footer.latestNews}</a>
-            <a href={langPath('contact')} class="hover:underline hover:text-blue">{footer.contact}</a>
+            {footerLinks.map((link) => (
+              <a
+                href={link.url}
+                class="hover:underline hover:text-blue"
+                target={link.url.startsWith('http') ? '_blank' : undefined}
+                rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
+                {link.label}
+              </a>
+            ))}
           </div>
         </div>
 
         <!-- Columna HELP -->
         <div class="flex flex-col gap-6 md:gap-8">
           <div class="font-title text-xl sm:text-2xl md:text-3xl font-bold text-primary">
-            {footer.help}
+            {helpLabel}
           </div>
           <div class="flex gap-4 items-center">
             <a href={instagramUrl} target="_blank" rel="noopener noreferrer" class="hover:text-blue hover:scale-110 transition-transform" aria-label={instagramText || 'Instagram'}>
@@ -91,7 +127,7 @@ function langPath(routeId: string): string {
         <!-- Columna CONTACTO (Teléfonos) -->
         <div class="col-span-2 w-[100%] mx-auto flex flex-col items-center gap-6 md:gap-8 md:items-start md:w-auto md:mx-0">
           <div class="font-title text-lg sm:text-2xl font-bold text-center md:text-left uppercase">
-            {footer.contactUs}
+            {contactColumnTitle}
           </div>
               <ul class="grid grid-cols-2 font-sans gap-4 md:gap-2 text-sm md:text-lg justify-items-center md:grid-cols-1 justify-items-center md:justify-items-start [&>li]:whitespace-nowrap">
               <li class="flex items-center gap-2">
@@ -126,9 +162,9 @@ function langPath(routeId: string): string {
     <!-- Copyright Section -->
     <div class="container mx-auto px-4 md:px-6 mt-8 text-center">
       <p class="text-xs md:text-sm text-primary opacity-80">
-        &copy; {new Date().getFullYear()} Yummi Nuts. {footer.copyright || 'Todos los derechos reservados.'}
+        {copyrightText || `© ${new Date().getFullYear()} Yummi Nuts.`}
       </p>
     </div>
   </footer>
-) : null}
+)}
 

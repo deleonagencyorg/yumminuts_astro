@@ -61,10 +61,10 @@ function normalizeType(r: Recipe): string {
   const raw = rawCategory || rawType;
 
   // Breakfast
-  if (['breakfast', 'desayuno', 'desayunos'].includes(raw)) return 'breakfast';
+  if (['breakfast', 'desayuno', 'desayunos', 'breakfats'].includes(raw)) return 'breakfast';
   // Snacks / Energy snacks (map brunch items here for this project taxonomy)
   if ([
-    'snack', 'snacks', 'snack energeticos', 'snack energético', 'snack energéticos', 'snack-energeticos', 'energy snacks', 'brunch'
+    'snack', 'snacks', 'snack energeticos', 'snack energético', 'snack energéticos', 'snack-energeticos', 'energy snacks', 'brunch', 'merienda', 'meriendas'
   ].includes(raw)) return 'snacks';
   // Lunch
   if (['lunch', 'almuerzo', 'almuerzos'].includes(raw)) return 'lunch';

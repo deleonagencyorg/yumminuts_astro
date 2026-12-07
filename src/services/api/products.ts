@@ -1,6 +1,6 @@
 // src/services/api/products.ts
 import { cmsClient } from './client';
-import { cmsConfig, withBrandFilter } from './config';
+import { cmsConfig, withBrandFilter, withSiteFilter } from './config';
 import type { Product, CMSProductsResponse, CMSProductRaw } from './types';
 import { cmsMediaSrc } from './multimedia';
 
@@ -37,17 +37,25 @@ export async function getAllProducts(locale: string = 'es'): Promise<Product[]> 
   console.log(`PUBLIC_CMS_SITE_ID: ${cmsConfig.siteId}`);
 
   try {
-    const response = await cmsClient.get<CMSProductsResponse>(
-      'v1/products',
-      withBrandFilter({
-        page: 1,
-        pageSize: 100,
-        languageCode: locale,
-      })
-    );
+    const query = (page: number) =>
+      withSiteFilter(
+        withBrandFilter({
+          page,
+          pageSize: 100,
+          languageCode: locale,
+        })
+      );
 
-    console.log(` EXITO  PRODUCTOS RECIBIDOS: ${response?.data?.length ?? 0}`);
-    return (response.data ?? []).map(mapProduct);
+    const first = await cmsClient.get<CMSProductsResponse>('v1/products', query(1));
+    const raw = [...(first.data ?? [])];
+    const pageCount = first.pagination?.pageCount ?? 1;
+    for (let page = 2; page <= pageCount; page += 1) {
+      const next = await cmsClient.get<CMSProductsResponse>('v1/products', query(page));
+      raw.push(...(next.data ?? []));
+    }
+
+    console.log(` EXITO  PRODUCTOS RECIBIDOS: ${raw.length}`);
+    return raw.map(mapProduct);
   } catch (error: any) {
     console.error('ERROR AL OBTENER PRODUCTOS');
     console.error(`MENSAJE: ${error?.message || 'SIN MENSAJE'}`);
@@ -58,9 +66,10 @@ export async function getAllProducts(locale: string = 'es'): Promise<Product[]> 
 
 export async function getProductBySlug(slug: string, locale: string = 'es'): Promise<Product | null> {
   try {
-    const response = await cmsClient.get<{ data: CMSProductRaw }>(`v1/products/${slug}`, {
-      languageCode: locale,
-    });
+    const response = await cmsClient.get<{ data: CMSProductRaw }>(
+      `v1/products/${slug}`,
+      withSiteFilter(withBrandFilter({ languageCode: locale }))
+    );
     return mapProduct(response.data);
   } catch (error: any) {
     console.error(`ERROR AL OBTENER PRODUCTO ${slug}`);

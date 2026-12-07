@@ -1,5 +1,7 @@
 ---
 // src/views/Health/index.astro
+import { t } from '../../i18n/i18n';
+import type { Locale } from '../../i18n/i18n';
 import { getLocale } from '../../i18n/i18n';
 import './styles.css';
 import Carousel from '../../components/common/Carousel/index.astro';
@@ -7,22 +9,28 @@ import DiscoverSection from '../../components/common/DiscoverSection/index.astro
 import VideoSection from '../../components/common/VideoSection/index.astro';
 import LazyImage from '../../components/common/LazyImage.astro';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
-import Carousel from '../../components/common/Carousel/index.astro';
-import { getDiscoverSection } from '../../services/api/descubrenos';
-import { getHealthPage } from '../../services/api/health';
 import { getPageBanners } from '../../services/api/pages';
+import { getHealthPage } from '../../services/api/health';
 
 const currentLang = getLocale();
 const healthBenefits = t('benefits', { namespace: 'health', locale: currentLang });
 const healthHome = t('assets.healthPage', { namespace: 'common', locale: currentLang }) || {};
 const healthCategories = t('categories', { namespace: 'health', locale: currentLang });
 const healthSlider = t('assets.healthPage.slider', { namespace: 'common', locale: currentLang }) || [];
-const slides = healthSlider;
+const cmsBanners = await getPageBanners('health', currentLang);
+const slides = cmsBanners.length ? cmsBanners : (Array.isArray(healthSlider) ? healthSlider : []);
+const healthPage = await getHealthPage(currentLang);
+const healthTitle = healthPage?.title || (typeof healthHome?.title === 'string' ? healthHome.title : '') || 'Activa tu mente y cuerpo';
+const healthDescription = healthPage?.description || (currentLang === 'es'
+  ? 'Sabemos que cuidar tu cuerpo no es una moda, es un estilo de vida. Por eso Yummi Nuts te comparte información importante sobre tu salud y algunos tips para que sigas cuidando tu cuerpo y disfrutando tus semillas favoritas.'
+  : 'We know that taking care of your body is not a trend, it is a lifestyle. That is why Yummi Nuts shares important information about your health and some tips to continue taking care of your body and enjoying your favorite seeds.');
+const healthImage = healthPage?.image || (typeof healthHome?.image === 'string' ? healthHome.image : '') || 'https://snack.yummiespromociones.com/yumminuts/home-salud.png';
 const healthInfoAssets = t('assets.healthInfo', { namespace: 'common', locale: currentLang }) || [];
-
-// Get video section data
 const videoSectionData = t('assets.healthPage.videosSection', { namespace: 'common', locale: currentLang }) || {};
 const videosData = t('assets.healthPage.videos', { namespace: 'common', locale: currentLang }) || [];
+const videosTitle = healthPage?.videosSectionTitle || (typeof videoSectionData?.title === 'string' ? videoSectionData.title : '') || 'Tips para mantener tu cuerpo siempre saludable';
+const videosDescription = healthPage?.videosSectionDescription || (typeof videoSectionData?.description === 'string' ? videoSectionData.description : '') || 'Explora más sobre Yummi Nuts a través de nuestros videos.';
+const healthVideos = healthPage?.videos.length ? healthPage.videos : (Array.isArray(videosData) ? videosData : []);
 
 // Get unique health categories
 const uniqueCategories = Object.keys(healthCategories || {});
@@ -46,14 +54,14 @@ console.log('Health home:', healthHome.title);
     <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12">
       <!-- Left: Title + Description -->
       <div class="w-full md:w-1/2 text-center md:text-left">
-        <h1 class="font-heading text-black text-3xl md:text-5xl font-bold mb-3">{healthHome?.title || 'Activa tu mente y cuerpo'}</h1>
-        <p class="text-gray-600 text-base md:text-lg leading-relaxed">{currentLang === 'es' ? 'Sabemos que cuidar tu cuerpo no es una moda, es un estilo de vida. Por eso Yummi Nuts te comparte información importante sobre tu salud y algunos tips para que sigas cuidando tu cuerpo y disfrutando tus semillas favoritas.' : 'We know that taking care of your body is not a trend, it is a lifestyle. That is why Yummi Nuts shares important information about your health and some tips to continue taking care of your body and enjoying your favorite seeds.' }</p>
+        <h1 class="font-heading text-black text-3xl md:text-5xl font-bold mb-3">{healthTitle}</h1>
+        <p class="text-gray-600 text-base md:text-lg leading-relaxed">{healthDescription}</p>
       </div>
 
       <!-- Right: Simple responsive image -->
       <div class="w-full md:w-1/2 flex justify-center md:justify-end">
         <div class="health-hero-image relative overflow-hidden rounded-2xl aspect-[4/3]">
-          <LazyImage alt="Yummi Nuts Health" class="w-full h-full object-contain" src={healthHome?.image || 'https://snack.yummiespromociones.com/yumminuts/home-salud.png'} />
+          <LazyImage alt="Yummi Nuts Health" class="w-full h-full object-contain" src={healthImage} />
         </div>
       </div>
     </div>
@@ -63,13 +71,13 @@ console.log('Health home:', healthHome.title);
   <!-- Video Section -->
   <section id="videos" class="w-full bg-white py-8 md:py-12">
   <VideoSection 
-    title={videoSectionData?.title || 'Tips para mantener tu cuerpo siempre saludable'}
-    description={videoSectionData?.description || 'Explora más sobre Yummi Nuts a través de nuestros videos.'}
-    videos={videosData}
+    title={videosTitle}
+    description={videosDescription}
+    videos={healthVideos}
   />
 </section>
 
-  <DiscoverSection />
+  <DiscoverSection page="health" />
 </main>
 
 <script>

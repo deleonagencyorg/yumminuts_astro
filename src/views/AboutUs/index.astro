@@ -1,7 +1,6 @@
 ---
-//src/views/AboutUs/index.astro
 import Layout from '../../layouts/MainLayout.astro';
-import { getLocale } from '../../i18n/i18n';
+import { t } from '../../i18n/i18n';
 import type { Locale } from '../../i18n/i18n';
 import type { HeaderColorConfig } from '../../config/headerColors';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
@@ -9,7 +8,7 @@ import { fade } from 'astro:transitions';
 import VideoHero from '../../components/common/VideoHero/VideoHero.astro';
 import LazyImage from '../../components/common/LazyImage.astro';
 import { getSiteTexts, text } from '../../services/api/site-texts';
-import { getContentList } from '../../services/api/content-lists';
+import { getAboutTimeline } from '../../services/api/sections';
 
 // Importar estilos separados
 import './styles.css';
@@ -33,10 +32,13 @@ interface AboutUsContent {
 }
 
 const { currentLang, headerColorConfig } = Astro.props;
+const siteTexts = await getSiteTexts(currentLang);
+const timeline = await getAboutTimeline(currentLang);
 
-// Get translations from common.json
-const title = t('about_us.title', { namespace: 'common', locale: currentLang });
-const metaDescription = t('meta.about_us.description', { namespace: 'common', locale: currentLang });
+const localeTitle = t('about_us.title', { namespace: 'common', locale: currentLang });
+const localeDescription = t('meta.about_us.description', { namespace: 'common', locale: currentLang });
+const title = text(siteTexts, 'about_us.title', typeof localeTitle === 'string' ? localeTitle : '');
+const metaDescription = text(siteTexts, 'meta.about_us.description', typeof localeDescription === 'string' ? localeDescription : '');
 // Cargar todas las traducciones de aboutus.json de forma estática
 const translationModules = import.meta.glob('../../locales/*/aboutus.json', { eager: true });
 
@@ -60,13 +62,17 @@ function getTranslation(lang: string): AboutUsContent {
 
 // Obtener el contenido de aboutus.json
 const aboutUsContent = getTranslation(currentLang);
+const cmsItems = timeline.map((item) => ({
+  year: item.year || item.title,
+  image: item.imageUrl,
+  text: item.text,
+}));
 
-// Extraer propiedades del contenido
-const historyTitle = aboutUsContent.title;
-const historySubtitle = aboutUsContent.subtitle;
-const historyIntro = aboutUsContent.intro;
-const historyItems = aboutUsContent.items;
-const historyConclusion = aboutUsContent.conclusion;
+const historyTitle = text(siteTexts, 'about_us.title', aboutUsContent.title || '');
+const historySubtitle = text(siteTexts, 'about_us.subtitle', aboutUsContent.subtitle || '');
+const historyIntro = text(siteTexts, 'about_us.intro', aboutUsContent.intro || '');
+const historyItems = cmsItems.length ? cmsItems : aboutUsContent.items;
+const historyConclusion = text(siteTexts, 'about_us.conclusion', aboutUsContent.conclusion || '');
 
 // Video and image URLs for hero section
 const videoUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/YUMMIES_INSTITUCIONAL_1920X1080.webm';
@@ -99,8 +105,9 @@ const fallbackImageUrl = 'https://snack.yummiespromociones.com/SnacksyummiesAsse
 
   
   <div class="container mx-auto px-4 pt-6">
-    <Breadcrumb textColor="text-primary" hoverColor="hover:text-white" />
+    <Breadcrumb  textColor="text-primary" hoverColor="hover:text-white" />
     
+   
     <div class="mb-16">
 
       

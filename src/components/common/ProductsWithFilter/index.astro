@@ -6,8 +6,19 @@ import { getAllProducts } from '../../../services/api/products';
 import { getProductCategories } from '../../../services/api/product-categories';
 
 const currentLang = getLocale();
-const products = await getAllProducts(currentLang);
-const categories = await getProductCategories(currentLang);
+const cmsProducts = await getAllProducts(currentLang);
+const cmsCategories = await getProductCategories(currentLang);
+const products = cmsProducts.map((product) => ({
+  id: product.id,
+  slug: product.slug || product.id,
+  name: product.name,
+  title: product.name,
+  category: product.category || '',
+  image: product.image || '',
+  description: product.description || '',
+  background_color: product.backgroundColor || '',
+  color_button: product.colorButton || '',
+}));
 
 export interface Props {
   title?: string;
@@ -19,46 +30,56 @@ const {
   showAllProducts = false
 } = Astro.props;
 
-const filterCategories = categories.map((c) => ({
-  key: c.key,
-  name: c.label,
-  background: c.backgroundColor,
-  slug: c.slug,
+// Use all localized products
+const productItems = Array.isArray(products) ? products : [];
+
+const filterCategories = cmsCategories.map((category) => ({
+  key: category.key,
+  name: category.label || category.key,
+  background: category.backgroundColor,
+  slug: category.slug || category.key,
 }));
 
+function fold(value: string): string {
+  return (value || '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
+}
+
+const familyOrder = ['manies', 'maranones', 'semillas', 'barras'] as const;
+type ProductFamily = (typeof familyOrder)[number];
+
+function familyOf(value: string): ProductFamily | '' {
+  const v = fold(value);
+  if (!v) return '';
+  if (v.includes('mani') || v.includes('peanut')) return 'manies';
+  if (v.includes('maran') || v.includes('cashew')) return 'maranones';
+  if (v.includes('semilla') || v.includes('seed') || v.includes('almend')) return 'semillas';
+  if (v.includes('barra') || v.includes('bar')) return 'barras';
+  return '';
+}
+
+function catalogMatch(raw: string) {
+  const folded = fold(raw);
+  const family = familyOf(raw);
+  return filterCategories.find((category) => {
+    const names = [category.key, category.name, category.slug].map(fold);
+    if (folded && names.includes(folded)) return true;
+    const categoryFamily = familyOf([category.key, category.name, category.slug].join(' '));
+    return Boolean(family && categoryFamily && family === categoryFamily);
+  });
+}
+
 function getProductCategory(product: any): string {
-  const raw = String(product?.category || product?.title || product?.name || '').toLowerCase();
-  // Try exact match against labels/slugs/keys
-  for (const c of categories) {
-    const label = String(c.label || '').toLowerCase();
-    const slug = String(c.slug || '').toLowerCase();
-    const key = String(c.key || '').toLowerCase();
-    if (raw === label || raw === slug || raw === key) return c.key;
-  }
-  // Heuristics (fallback)
-  const title = String(product?.title || '').toLowerCase();
-  const id = String(product?.id || '').toLowerCase();
-  const slug = String(product?.slug || '').toLowerCase();
-  const category = String(product?.category || '').toLowerCase();
-  if (title.includes('mani') || title.includes('maní') || id.includes('mani') || slug.includes('mani') ||
-      title.includes('peanut') || category.includes('peanut')) return 'manies';
-  if (title.includes('maranon') || title.includes('marañón') || id.includes('maranon') || slug.includes('maranon') ||
-      title.includes('cashew') || category.includes('cashew')) return 'maranones';
-  if (title.includes('semilla') || id.includes('semilla') || title.includes('seed') || category.includes('seed') ||
-      title.includes('almond') || category.includes('almond') || title.includes('mix') || id.includes('mix')) return 'semillas';
-  // Ultimate fallback
-  return categories[0]?.key || 'manies';
+  const raw = String(product?.category || '').trim();
+  const match = catalogMatch(raw);
+  if (match) return match.key;
+  return fold(raw) || 'otros';
 }
 
 // Display products (limit to 6 if not showing all)
-const sourceProducts = showAllProducts ? productItems : productItems.slice(0, 6);
-
-const productRowGroups: string[][] = [
-  ['manies'],
-  ['maranones', 'semillas'],
-  ['barras'],
-];
-
 function getProductTitle(product: any): string {
   return String(product?.title || product?.name || '');
 }
@@ -69,17 +90,57 @@ function sortWithinCategory(items: any[]): any[] {
   );
 }
 
-const groupedRowsWithKeys = productRowGroups
-  .map((keys) => {
-    const items = sortWithinCategory(
-      sourceProducts.filter((product) => keys.includes(getProductCategory(product)))
-    );
-    return { key: keys[0], items };
-  })
-  .filter((pair) => pair.items.length > 0);
+const sourceProducts = showAllProducts ? productItems : productItems.slice(0, 6);
+
+const labelByKey = new Map<string, string>();
+const backgroundByKey = new Map<string, string>();
+for (const product of sourceProducts) {
+  const raw = String(product?.category || '').trim();
+  const key = getProductCategory(product);
+  if (labelByKey.has(key)) continue;
+  const match = catalogMatch(raw);
+  labelByKey.set(key, match?.name || raw || (currentLang === 'es' ? 'Otros' : 'Other'));
+  if (match?.background) backgroundByKey.set(key, match.background);
+}
+
+function layoutKey(product: any): string {
+  return familyOf(String(product?.category || '')) || getProductCategory(product);
+}
+
+const productsByFamily = new Map<string, any[]>();
+for (const product of sourceProducts) {
+  const key = layoutKey(product);
+  const list = productsByFamily.get(key) || [];
+  list.push(product);
+  productsByFamily.set(key, list);
+}
+
+const rowPlan: string[][] = [
+  ['manies'],
+  ['maranones', 'semillas'],
+  ['barras'],
+];
+const extraKeys = [...productsByFamily.keys()].filter((key) => !familyOrder.includes(key as ProductFamily));
+const rowKeys = [
+  ...rowPlan.filter((keys) => keys.some((key) => (productsByFamily.get(key) || []).length > 0)),
+  ...extraKeys.map((key) => [key]),
+];
+
+const groupedRowsWithKeys = rowKeys.map((keys) => ({
+  key: keys[0],
+  items: sortWithinCategory(keys.flatMap((key) => productsByFamily.get(key) || [])),
+}));
 
 const groupedRows = groupedRowsWithKeys.map((p) => p.items);
 const groupedRowKeys = groupedRowsWithKeys.map((p) => p.key);
+
+function categoryLabel(key: string): string {
+  return labelByKey.get(key) || key;
+}
+
+function categoryBackground(key: string): string {
+  return backgroundByKey.get(key) || '';
+}
 
 function slugify(input: string): string {
   return (input || '')
@@ -100,9 +161,14 @@ function productHref(product: any): string {
 const allProductsLabel = currentLang === 'es' ? 'Todos los Productos' : 'All Products';
 const filterAriaLabel = currentLang === 'es' ? 'Filtrar productos' : 'Filter products';
 
+const catalogFilterKeys = filterCategories
+  .map((category) => category.key)
+  .filter((key) => sourceProducts.some((product) => getProductCategory(product) === key));
+const extraFilterKeys = [...labelByKey.keys()].filter((key) => !catalogFilterKeys.includes(key));
 const filterOptions = [
   { key: 'all', label: allProductsLabel },
-  ...filterCategories.map((category) => ({ key: category.key, label: category.name })),
+  ...catalogFilterKeys.map((key) => ({ key, label: categoryLabel(key) })),
+  ...extraFilterKeys.map((key) => ({ key, label: categoryLabel(key) })),
 ];
 
 ---
@@ -138,7 +204,7 @@ const filterOptions = [
               <ProductCard 
                 title={getProductTitle(product)}
                 image={product.image || '/images/products/placeholder.jpg'}
-                bgColor={(product.background_color || product.color_button || product.header_color || (filterCategories.find(c => c.key === getProductCategory(product))?.background) || '#95CFF2')}
+                bgColor={(product.background_color || product.color_button || categoryBackground(getProductCategory(product)) || '#95CFF2')}
                 description={product.description}
               />
             </a>
@@ -148,12 +214,12 @@ const filterOptions = [
     </div>
 
     <!-- No products message -->
-    <div id="noProductsMessage" class={`text-center py-12 ${displayProducts.length === 0 ? '' : 'hidden'}`}>
-      <p class="text-gray-500 text-lg">{currentLang === 'es' ? 'No hay productos disponibles en este momento.' : 'No products available at this time.'}</p>
+    <div id="noProductsMessage" class="text-center py-12 hidden">
+      <p class="text-gray-500 text-lg">{currentLang === 'es' ? 'No hay productos en esta categoría.' : 'No products in this category.'}</p>
     </div>
 
     <!-- Show All Button (if not showing all products) -->
-    {!showAllProducts && products.length > 6 && (
+    {!showAllProducts && productItems.length > 6 && (
       <div class="text-center mt-12">
         <a 
           href={`/${currentLang === 'es' ? 'es/productos' : 'en/products'}`}

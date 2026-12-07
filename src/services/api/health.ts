@@ -96,6 +96,56 @@ export async function getHealthConfig(locale: string = 'es'): Promise<CmsHealthC
   return item;
 }
 
+interface CmsHealthIcon {
+  title?: string;
+  imageUrl?: string;
+  image?: CmsMultimedia | null;
+  order?: number;
+}
+
+export interface HealthIconView {
+  icon: string;
+  alt: string;
+  text: string;
+}
+
+export async function getHealthIcons(locale: string = 'es'): Promise<HealthIconView[]> {
+  try {
+    const response = await cmsClient.get<{ data: CmsHealthIcon[] }>(
+      'v1/health-icons',
+      withSiteFilter({
+        page: 1,
+        pageSize: 100,
+        languageCode: locale,
+      })
+    );
+
+    const items = (response.data ?? [])
+      .slice()
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((item) => {
+        const title = (item.title || '').trim();
+        return {
+          icon: item.imageUrl || mediaUrl(item.image),
+          alt: title,
+          text: title,
+        };
+      })
+      .filter((item) => item.icon);
+
+    if (!items.length) {
+      console.log(`[CMS] Sin íconos de salud para ${locale}`);
+      return [];
+    }
+
+    console.log(`[CMS] Íconos de salud: ${items.length} (${locale})`);
+    return items;
+  } catch (error) {
+    console.error('[CMS] Error al obtener íconos de salud:', error);
+    return [];
+  }
+}
+
 export async function getHealthPage(locale: string): Promise<HealthPage | null> {
   try {
     const config = await getHealthConfig(locale);

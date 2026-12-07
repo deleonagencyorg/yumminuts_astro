@@ -53,6 +53,7 @@ export interface CMSRecipesResponse {
     page: number;
     pageSize: number;
     total: number;
+    pageCount?: number;
   };
 }
 
@@ -112,6 +113,7 @@ export interface CMSProductsResponse {
     page: number;
     pageSize: number;
     total: number;
+    pageCount?: number;
   };
 }
 

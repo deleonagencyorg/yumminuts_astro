@@ -1,7 +1,6 @@
 ---
 import BlogListing from '../../../views/Blog/index.astro';
 import { type Locale } from '../../../i18n/i18n';
-import { getAllNews } from '../../../services/api/news';
 
 export async function getStaticPaths() {
   const locales = ['en', 'es'];

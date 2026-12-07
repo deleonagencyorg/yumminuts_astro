@@ -16,6 +16,7 @@ export interface FooterLabels {
   privacyPolicyUrl: string;
   newsletter: string;
   newsletterDescription: string;
+  newsletterButton: string;
   emailPlaceholder: string;
   home: string;
   products: string;
@@ -59,6 +60,7 @@ function mapFooter(config: CmsFooterConfig): FooterLabels {
     privacyPolicyUrl: text(config.privacyPolicyUrl),
     newsletter: text(config.newsletter),
     newsletterDescription: text(config.newsletterDescription),
+    newsletterButton: text(config.newsletterButton),
     emailPlaceholder: text(config.emailPlaceholder),
     home: text(config.home),
     products: text(config.products),
@@ -94,6 +96,45 @@ export async function getFooterConfig(locale: string = 'es'): Promise<CmsFooterC
 
   console.log(`[CMS] Footer "${item.newsletter || item.id}" para ${locale}`);
   return item;
+}
+
+export interface FooterLink {
+  label: string;
+  url: string;
+  order: number;
+}
+
+interface FooterLinkListResponse {
+  data: Array<{
+    label?: string;
+    url?: string;
+    order?: number;
+  }>;
+}
+
+export async function getFooterLinks(locale: string): Promise<FooterLink[]> {
+  try {
+    const response = await cmsClient.get<FooterLinkListResponse>(
+      'v1/footer-links',
+      withSiteFilter({
+        page: 1,
+        pageSize: 50,
+        languageCode: locale,
+      })
+    );
+
+    return (response.data ?? [])
+      .map((item) => ({
+        label: text(item.label),
+        url: text(item.url),
+        order: item.order ?? 0,
+      }))
+      .filter((item) => item.label && item.url)
+      .sort((a, b) => a.order - b.order);
+  } catch (error) {
+    console.error('[CMS] Error al obtener enlaces del footer:', error);
+    return [];
+  }
 }
 
 export async function getFooterLabels(locale: string): Promise<FooterLabels | null> {

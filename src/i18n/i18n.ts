@@ -42,13 +42,37 @@ currentLocale = detectInitialLocale();
  * @param options Opciones adicionales
  * @returns Texto traducido
  */
+const blankText: any = new Proxy(Object.create(null), {
+  get(_target, prop) {
+    if (prop === Symbol.toPrimitive) return () => '';
+    if (prop === 'toString' || prop === 'valueOf') return () => '';
+    if (prop === Symbol.iterator) return [][Symbol.iterator].bind([]);
+    if (typeof prop === 'symbol') return undefined;
+    if (prop === 'length') return 0;
+    if (typeof prop === 'string' && prop in Array.prototype && prop !== 'constructor') {
+      const method = (Array.prototype as unknown as Record<string, (...args: unknown[]) => unknown>)[prop];
+      if (typeof method === 'function' && !(prop in String.prototype)) return method.bind([]);
+    }
+    if (typeof prop === 'string' && prop in String.prototype && prop !== 'constructor') {
+      const method = (String.prototype as unknown as Record<string, (...args: unknown[]) => unknown>)[prop];
+      if (typeof method === 'function') return method.bind('');
+    }
+    return blankText;
+  },
+  ownKeys: () => [],
+  getOwnPropertyDescriptor: () => undefined,
+});
+
 export function t(key: TranslationKey, options?: { locale?: Locale, namespace?: string }): any {
   const locale = options?.locale || currentLocale;
   const namespace = options?.namespace || 'common';
   
   try {
-    // @ts-ignore - Accedemos dinámicamente a las traducciones
-    let result = translations[locale][namespace];
+    const table = translations[locale] as Record<string, unknown> | undefined;
+    if (!table || table[namespace] == null) {
+      return blankText;
+    }
+    let result = table[namespace];
     
     // Si la clave está vacía, devolver todo el namespace
     if (!key || key === '') {

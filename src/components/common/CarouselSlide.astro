@@ -1,18 +1,5 @@
 ---
 import LazyImage from './LazyImage.astro';
-import { isEmbedVideoUrl } from '../../services/api/multimedia';
-
-export interface SlideHtml {
-  background?: string;
-  backgroundMobile?: string;
-  image?: string;
-  imageMobile?: string;
-  title?: string;
-  subtitle?: string;
-  description?: string;
-  buttonText?: string;
-  buttonUrl?: string;
-}
 
 export interface Props {
   slide: {
@@ -23,9 +10,19 @@ export interface Props {
     alt: string;
     title: string;
     subtitle: string;
-    description?: string;
     link?: string;
-    html?: SlideHtml;
+    description?: string;
+    html?: {
+      background?: string;
+      backgroundMobile?: string;
+      image?: string;
+      imageMobile?: string;
+      title?: string;
+      subtitle?: string;
+      description?: string;
+      buttonText?: string;
+      buttonUrl?: string;
+    };
   };
   priority?: boolean;
   viewport?: 'mobile' | 'desktop';
@@ -53,6 +50,16 @@ const isVideoSlide =
   /\.(mp4|webm|ogg)(\?.*)?$/i.test((slide.video || '').trim());
 
 const videoSrc = (slide.video || '').trim() || (isVideoSlide ? imageSrc : '');
+const html = slide.html;
+const isHtmlSlide = slide.type === 'html' && !!html;
+const htmlTitle = html?.title || slide.title;
+const htmlSubtitle = html?.subtitle || slide.subtitle;
+const htmlDescription = html?.description || slide.description || '';
+const htmlLink = html?.buttonUrl || slide.link || '';
+const htmlButton = html?.buttonText || '';
+const overlaySrc = viewport === 'mobile'
+  ? (html?.imageMobile || html?.image || '')
+  : (html?.image || html?.imageMobile || '');
 
 const imageClass = viewport === 'mobile'
   ? (useHorizontalMobile
@@ -68,7 +75,44 @@ const objectFit = viewport === 'mobile'
 ---
 
 <div class="swiper-slide relative h-full w-full">
-  {slide.link && !isVideoSlide ? (
+  {isHtmlSlide ? (
+    <div class="relative w-full h-full overflow-hidden">
+      {imageSrc && (
+        <LazyImage
+          src={imageSrc}
+          alt=""
+          decorative
+          class={imageClass}
+          priority={priority}
+          style={`width: 100%; height: 100%; object-fit: ${objectFit}; object-position: center;`}
+        />
+      )}
+      <div class="relative z-10 w-full h-full flex items-center">
+        <div class="container mx-auto px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div class="w-full md:w-1/2 text-center md:text-left text-white">
+            {htmlTitle && <h2 class="font-heading text-3xl md:text-5xl lg:text-6xl font-bold mb-3 drop-shadow-lg">{htmlTitle}</h2>}
+            {htmlSubtitle && <p class="text-lg md:text-2xl mb-3 drop-shadow">{htmlSubtitle}</p>}
+            {htmlDescription && <p class="text-sm md:text-lg max-w-xl mb-6 drop-shadow">{htmlDescription}</p>}
+            {htmlButton && htmlLink && (
+              <a href={htmlLink} class="inline-flex items-center justify-center px-6 py-3 bg-white text-black font-bold rounded-full hover:opacity-90 transition-opacity">
+                {htmlButton}
+              </a>
+            )}
+          </div>
+          {overlaySrc && (
+            <div class="banner-html-overlay w-full md:w-1/2 flex justify-center">
+              <LazyImage
+                src={overlaySrc}
+                alt={slide.alt || htmlTitle || 'Yummi Nuts'}
+                class="max-h-[40vh] md:max-h-[70%] w-auto object-contain"
+                priority={priority}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  ) : slide.link && !isVideoSlide ? (
     <a href={slide.link} class="block w-full h-full">
       <div class="w-full h-full overflow-hidden">
         {imageSrc && (
@@ -81,12 +125,10 @@ const objectFit = viewport === 'mobile'
           />
         )}
       </div>
-      {hasText && (
-        <div class="absolute inset-x-0 bottom-8 flex flex-col items-center justify-center text-center text-white px-4">
-          {title && <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-4 drop-shadow-lg">{title}</h2>}
-          {subtitle && <p class="text-lg md:text-xl max-w-2xl drop-shadow">{subtitle}</p>}
-        </div>
-      )}
+      <div class="absolute inset-x-0 bottom-8 flex flex-col items-center justify-center text-center text-white px-4">
+        <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-2 md:mb-4 drop-shadow-lg">{slide.title}</h2>
+        <p class="text-lg md:text-xl max-w-2xl drop-shadow">{slide.subtitle}</p>
+      </div>
     </a>
   ) : (
     <>

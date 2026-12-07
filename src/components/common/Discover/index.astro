@@ -1,23 +1,16 @@
 ---
 // src/components/common/Discover/index.astro
 import { getLocale } from '../../../i18n/i18n';
-import esCommon from '../../../locales/es/common.json';
-import enCommon from '../../../locales/en/common.json';
+import type { InstagramPost } from '../../../services/api/descubrenos';
 
 export interface Props {
   title: string;
   posts?: InstagramPost[];
 }
+
 const { title, posts = [] } = Astro.props;
-const instagramPosts = posts.filter((post) => post?.embedUrl);
-
-const { title } = Astro.props;
 const locale = getLocale(Astro.url.pathname) || 'es';
-
-const instagramPosts =
-  locale === 'es'
-    ? esCommon.home.socialmedia.instagramPosts
-    : enCommon.home.socialmedia.instagramPosts;
+const instagramPosts = posts.filter((post) => post?.embedUrl);
 
 const uid = `discover-${Math.random().toString(36).slice(2, 7)}`;
 const nextLabel = locale === 'es' ? 'Siguiente' : 'Next';

@@ -1,5 +1,5 @@
 import { cmsClient } from './client';
-import { belongsToCurrentBrand, withBrandFilter } from './config';
+import { belongsToCurrentBrand, withBrandFilter, withSiteFilter } from './config';
 
 interface CmsNewsBrand {
   id: string;
@@ -15,6 +15,7 @@ interface CmsNewsRaw {
   image?: string;
   imageMobile?: string;
   gallery?: string[];
+  galleryMobile?: string[];
   content?: string;
   excerpt?: string;
   category?: string;
@@ -23,6 +24,7 @@ interface CmsNewsRaw {
   publishedAt?: string | null;
   isPublished: boolean;
   isFeatured: boolean;
+  category?: string;
   languageCode: string;
   brands?: CmsNewsBrand[];
   createdAt: string;
@@ -30,6 +32,9 @@ interface CmsNewsRaw {
 
 interface NewsListResponse {
   data: CmsNewsRaw[];
+  pagination?: {
+    pageCount?: number;
+  };
 }
 
 export interface NewsItem {
@@ -39,9 +44,13 @@ export interface NewsItem {
   content: string;
   excerpt: string;
   image: string;
+  imageMobile: string;
+  gallery: string[];
+  galleryMobile: string[];
   author: string;
   published_date: string;
   isFeatured: boolean;
+  category: string;
 }
 
 function mapNews(item: CmsNewsRaw): NewsItem {
@@ -52,25 +61,39 @@ function mapNews(item: CmsNewsRaw): NewsItem {
     content: item.content || '',
     excerpt: item.excerpt || '',
     image: item.image || '',
+    imageMobile: item.imageMobile || item.image || '',
+    gallery: item.gallery ?? [],
+    galleryMobile: item.galleryMobile ?? [],
     author: item.author || '',
     published_date: item.publishedAt || item.createdAt,
     isFeatured: item.isFeatured,
+    category: item.category || '',
   };
 }
 
 export async function getAllNews(locale: string = 'es'): Promise<NewsItem[]> {
   try {
-    const response = await cmsClient.get<NewsListResponse>(
-      'v1/news',
-      withBrandFilter({
-        page: 1,
-        pageSize: 100,
-        languageCode: locale,
-        isPublished: true,
-      })
-    );
+    const query = (page: number) =>
+      withSiteFilter(
+        withBrandFilter({
+          page,
+          pageSize: 100,
+          languageCode: locale,
+          isPublished: true,
+        })
+      );
 
-    const news = (response.data ?? [])
+    const first = await cmsClient.get<NewsListResponse>('v1/news', query(1));
+    const raw = [...(first.data ?? [])];
+    const pageCount = first.pagination?.pageCount ?? 1;
+
+    for (let page = 2; page <= pageCount; page += 1) {
+      const next = await cmsClient.get<NewsListResponse>('v1/news', query(page));
+      raw.push(...(next.data ?? []));
+    }
+
+    const news = raw
+      .filter((item) => item.isPublished !== false)
       .filter((item) => belongsToCurrentBrand(item.brands))
       .map(mapNews);
 

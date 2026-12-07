@@ -1,19 +1,21 @@
 ---
 // src/components/pages/ProductsPage.astro
+import { t } from '../../i18n/i18n';
+import type { Locale } from '../../i18n/i18n';
 import { getLocale } from '../../i18n/i18n';
 import './styles.css';
+import Carousel from '../../components/common/Carousel/index.astro';
 import ProductsWithFilter from '../../components/common/ProductsWithFilter/index.astro';
 import DiscoverSection from '../../components/common/DiscoverSection/index.astro';
 import categoriesConfig from '../../config/categories.json';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
-import { getDiscoverSection } from '../../services/api/descubrenos';
 import { getPageBanners } from '../../services/api/pages';
 
 
 const currentLang = getLocale();
-const products = t('items', { namespace: 'products', locale: currentLang });
 const commonAssets = t('home.slider', { namespace: 'products', locale: currentLang }) || [];
-const slides = commonAssets;
+const cmsBanners = await getPageBanners('products', currentLang);
+const slides = cmsBanners.length ? cmsBanners : (Array.isArray(commonAssets) ? commonAssets : []);
 
 // Categorías centralizadas (mismas que usa ProductsWithFilter)
 const uniqueCategories = (categoriesConfig.categories || []).map((c: any) => c.key);
@@ -38,7 +40,7 @@ const uniqueCategories = (categoriesConfig.categories || []).map((c: any) => c.k
     </div>
   </section>
 
-  <DiscoverSection />
+  <DiscoverSection page="products" />
   
 </main>
 

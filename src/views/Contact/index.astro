@@ -18,7 +18,10 @@ interface Props {
 const { currentLang } = Astro.props;
 const locale = currentLang || getLocale();
 const contactPage = await getContactPage(locale);
-const offices = contactPage?.offices ?? [];
+if (!contactPage?.form?.contactReason?.label) {
+  throw new Error(`[CMS] Falta el contenido de Contacto para el idioma ${locale}`);
+}
+const offices = contactPage.offices ?? [];
 const firstOffice = offices[0];
 const officesByCode = Object.fromEntries(offices.map((office) => [office.countryCode, office]));
 const locationUnavailableText = locale === 'es' ? 'Ubicación no disponible' : 'Location not available';
@@ -37,7 +40,6 @@ const headerColors = {
     
 
     <!-- Main Contact Section -->
-    {contactPage && (
     <div class="flex flex-col justify-center px-4 items-start lg:flex-row gap-12 py-12" >
       
       <!-- Left Column - Contact Info -->
@@ -57,7 +59,6 @@ const headerColors = {
         <FormContact currentLang={locale} form={contactPage.form} />
       </div>
     </div>
-    )}
     
     <!-- Offices Section -->
     {offices.length > 0 && firstOffice && (

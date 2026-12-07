@@ -206,11 +206,6 @@ body {
   height: 100% !important;
 }
 
-.swiper-slide video {
-  object-fit: cover;
-  background: #000;
-}
-
 .swiper-slide .banner-html-overlay img {
   width: auto !important;
   height: auto !important;

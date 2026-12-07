@@ -1,6 +1,6 @@
 // src/services/api/recipes.ts
 import { cmsClient } from './client';
-import { belongsToCurrentBrand, cmsConfig, withBrandFilter } from './config';
+import { belongsToCurrentBrand, cmsConfig, withBrandFilter, withSiteFilter } from './config';
 import type { Recipe, CMSRecipesResponse, CMSRecipeRaw } from './types';
 import { cmsMediaSrc } from './multimedia';
 
@@ -49,19 +49,28 @@ export async function getAllRecipes(locale: string = 'es'): Promise<Recipe[]> {
   console.log(`PUBLIC_CMS_SITE_ID: ${cmsConfig.siteId}`);
 
   try {
-    const response = await cmsClient.get<CMSRecipesResponse>(
-      'v1/recipes',
-      withBrandFilter({
-        page: 1,
-        pageSize: 100,
-        languageCode: locale,
-      })
-    );
-    const recipes = (response.data ?? [])
+    const query = (page: number) =>
+      withSiteFilter(
+        withBrandFilter({
+          page,
+          pageSize: 100,
+          languageCode: locale,
+        })
+      );
+
+    const first = await cmsClient.get<CMSRecipesResponse>('v1/recipes', query(1));
+    const raw = [...(first.data ?? [])];
+    const pageCount = first.pagination?.pageCount ?? 1;
+    for (let page = 2; page <= pageCount; page += 1) {
+      const next = await cmsClient.get<CMSRecipesResponse>('v1/recipes', query(page));
+      raw.push(...(next.data ?? []));
+    }
+
+    const recipes = raw
       .filter((item) => belongsToCurrentBrand(item.brands))
       .map(mapRecipe);
     console.log(`RECETAS CARGADAS - TOTAL: ${recipes.length} - IDIOMA: ${locale.toUpperCase()}`);
-    console.log(`EXITO - RECETAS RECIBIDAS: ${response?.data?.length ?? 0}`);
+    console.log(`EXITO - RECETAS RECIBIDAS: ${raw.length}`);
     return recipes;
   } catch (error: any) {
     console.error('ERROR AL OBTENER RECETAS');
@@ -75,9 +84,7 @@ export async function getRecipeBySlug(slug: string, locale: string = 'es'): Prom
   try {
     const response = await cmsClient.get<{ data: CMSRecipeRaw } | CMSRecipeRaw>(
       `v1/recipes/${slug}`,
-      withBrandFilter({
-        languageCode: locale,
-      })
+      withSiteFilter(withBrandFilter({ languageCode: locale }))
     );
     const item = 'data' in response && response.data ? response.data : (response as CMSRecipeRaw);
     if (!item?.id || !belongsToCurrentBrand(item.brands)) return null;

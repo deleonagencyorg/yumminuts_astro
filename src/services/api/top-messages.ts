@@ -1,6 +1,6 @@
 // src/services/api/top-messages.ts
 import { cmsClient } from './client';
-import { cmsConfig } from './config';
+import { cmsConfig, withSiteFilter } from './config';
 
 export interface TopMessage {
   id: string;
@@ -56,10 +56,13 @@ export async function getTopMessages(locale: string = 'es'): Promise<TopMessage[
       return [];
     }
 
-    const response = await cmsClient.get<TopMessageListResponse>('v1/top-messages', {
-      languageCode: locale,
-      brandId,
-    });
+    const response = await cmsClient.get<TopMessageListResponse>(
+      'v1/top-messages',
+      withSiteFilter({
+        languageCode: locale,
+        brandId,
+      })
+    );
     const messages = (response.data ?? [])
       .map(mapMessage)
       .filter((item): item is TopMessage => item !== null)

@@ -6,6 +6,7 @@ import { fade } from 'astro:transitions';
 
 interface Props {
   image: string;
+  imageMobile?: string;
   title: string;
   id: string;
   slug: string;
@@ -20,6 +21,7 @@ interface Props {
 
 const { 
   image, 
+  imageMobile,
   title, 
   id,
   slug,
@@ -46,8 +48,13 @@ const viewBlogText = currentLang === 'es' ? 'Leer más' : 'Read more';
       <LazyImage
         src={image}
         alt={title}
-        class="w-full h-full object-cover"
+        class="hidden md:block w-full h-full object-cover"
         transition:name={`blog-image-${id}`}
+      />
+      <LazyImage
+        src={imageMobile || image}
+        alt={title}
+        class="md:hidden w-full h-full object-cover"
       />
     </div>
 

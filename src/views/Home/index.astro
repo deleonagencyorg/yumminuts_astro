@@ -1,6 +1,7 @@
 ---
 import LazyImage from '../../components/common/LazyImage.astro';
 // Component Imports
+import Carousel from '../../components/common/Carousel/index.astro';
 import RecipesCarousel from "../../components/recipes/RecipesCarousel.astro";
 import HealthInfoSection from '../../components/common/HealthInfoSection.astro';
 import HomeProductsGrid from '../../components/common/HomeProductsGrid/index.astro';
@@ -10,7 +11,11 @@ import DiscoverSection from '../../components/common/DiscoverSection/index.astro
 import './styles.css';
 
 // i18n and Data Imports
-import { getLocale } from '../../i18n/i18n';
+import { t, getLocale } from '../../i18n/i18n';
+import categoriesConfig from '../../config/categories.json';
+import { getAllProducts } from '../../services/api/products';
+import { getSiteTexts, text } from '../../services/api/site-texts';
+import type { BannerSlide } from '../../services/api/pages';
 
 
 
@@ -23,11 +28,22 @@ const { loading = false, cmsBanners = null } = Astro.props;
 
 // Language and Data Setup
 const currentLang = getLocale();
+const homeAssets = t('home', { namespace: 'common', locale: currentLang }) || {};
+const recipesAssets = t('', { namespace: 'recipes', locale: currentLang }) || {};
+const galleryAssets = t('', { namespace: 'gallery', locale: currentLang }) || {};
+const aboutAssets = t('', { namespace: 'aboutus', locale: currentLang }) || {};
+const newsAssets =  t('', { namespace: 'news', locale: currentLang }) || {};
 const siteTexts = await getSiteTexts(currentLang);
-const recipesHomeTitle = text(siteTexts, 'recipes.home.title');
-const recipesHomeViewMore = text(siteTexts, 'recipes.home.view_more');
-const products = await getAllProducts(currentLang);
-const categories = await getProductCategories(currentLang);
+const products = (await getAllProducts(currentLang)).map((product) => ({
+  id: product.id,
+  slug: product.slug || product.id,
+  name: product.name,
+  title: product.name,
+  category: product.category || '',
+  image: product.image || '',
+  background_color: product.backgroundColor || '',
+  color_button: product.colorButton || '',
+}));
 
 // Build carousel cards from all products
 type CatProduct = { id: string; title: string; image: string; bgColor: string; slug?: string; categoryKey?: string };
@@ -92,7 +108,7 @@ function isValidBannerSlide(asset: unknown): asset is {
   return desktop !== '' || mobile !== '' || video !== '';
 }
 
-const slides = Array.isArray(commonAssets)
+const localeSlides = Array.isArray(commonAssets)
   ? commonAssets
       .filter(isValidBannerSlide)
       .map((asset) => ({
@@ -107,23 +123,37 @@ const slides = Array.isArray(commonAssets)
       }))
   : [];
 
-const homeVideoUrl = 'https://snack.yummiespromociones.com/yumminuts/yumminutsvideo.mp4';
+const slides = cmsBanners?.length
+  ? cmsBanners.map((banner) => ({
+      desktop: banner.desktop,
+      mobile: banner.mobile,
+      video: banner.type === 'video' ? banner.desktop || banner.mobile : '',
+      type: banner.type,
+      alt: banner.alt,
+      title: banner.title,
+      subtitle: banner.subtitle || banner.description || '',
+      description: banner.description || '',
+      link: banner.link || '',
+      html: banner.html,
+    }))
+  : localeSlides;
 
-// Load recipes via Vite glob (same strategy as Recipes page)
-interface Recipe { id: string; title: string; image?: string; preparation_time: number; type?: string }
-const recipeModules = import.meta.glob<{ default: Recipe }>("../../locales/*/recipes/*.json");
-const allRecipes: Recipe[] = [];
-for (const path in recipeModules) {
-  const parts = path.split('/');
-  const lang = parts[parts.length - 3];
-  if (lang === currentLang) {
-    const mod = await recipeModules[path]();
-    allRecipes.push(mod.default);
-  }
-}
-// Fallback: if there are no per-file recipes, use translations list if available
-// Limitar a solo 10 recetas para la página de inicio
-const itemsForCarousel: Recipe[] = allRecipes.length ? allRecipes.slice(0, 10) : (recipesAssets.items || []).slice(0, 10);
+const localeRecipesTitle = recipesAssets.home?.title;
+const recipesHomeTitle = text(
+  siteTexts,
+  'recipes.home.title',
+  typeof localeRecipesTitle === 'string' ? localeRecipesTitle : ''
+);
+const localeRecipesViewMore = recipesAssets.home?.view_more;
+const recipesHomeViewMore = text(
+  siteTexts,
+  'recipes.home.view_more',
+  typeof localeRecipesViewMore === 'string' && localeRecipesViewMore.trim()
+    ? localeRecipesViewMore
+    : (currentLang === 'es' ? 'Ver Todas' : 'View All')
+);
+
+const homeVideoUrl = 'https://snack.yummiespromociones.com/yumminuts/yumminutsvideo.mp4';
 
 ---
 
@@ -151,24 +181,6 @@ const itemsForCarousel: Recipe[] = allRecipes.length ? allRecipes.slice(0, 10) :
       </section>
     )}
 
-    <!-- Sección de video -->
-    <!-- <section id="video" class="w-full bg-pink reveal-on-scroll opacity-0 translate-y-6 transition-all duration-700 ease-out" data-home-video-section>
-      <video
-        class="home-promo-video block w-full h-auto"
-        height="100%"
-        width="100%"
-        muted
-        loop
-        playsinline
-        preload="auto"
-        controlslist="nodownload noplaybackrate noremoteplayback nofullscreen"
-        disablepictureinpicture
-        data-home-video
-      >
-        <source src={homeVideoUrl} type="video/mp4">
-      </video>
-    </section> -->
-
     <!-- Sección de Recetas -->
     <section id="recipes" class="w-full py-12 reveal-on-scroll opacity-0 translate-y-6 transition-all duration-700 ease-out" transition:animate="slide">
       <div class="container mx-auto px-4 bg-white">
@@ -177,12 +189,12 @@ const itemsForCarousel: Recipe[] = allRecipes.length ? allRecipes.slice(0, 10) :
             <h2 class="font-heading leading-none not-italic text-black text-4xl md:text-6xl tracking-tight text-left">
               {recipesHomeTitle}
             </h2>
-
+            
           </div>
         )}
-        <RecipesCarousel
-          title={recipesHomeTitle || 'Recetas'}
-          textButton={recipesHomeViewMore || 'Ver Todas'}
+        <RecipesCarousel 
+          title={recipesHomeTitle || (currentLang === 'es' ? 'Recetas' : 'Recipes')}
+          textButton={recipesHomeViewMore}
           limit={25}
         />
       </div>

@@ -3,8 +3,10 @@
 import { routesConfig, findRouteBySlug } from '../../config/routes';
 import { setLocale, type Locale } from '../../i18n/i18n';
 import MainLayout from '../../layouts/MainLayout.astro';
+import SEO from '../../components/SEO.astro';
 import RecipeDetail from '../../views/Recipes/Detail/index.astro';
 import { recipeExcerpt } from '../../lib/seo';
+import { getPageByRouteId } from '../../services/api/pages';
 
 // Define the expected structure of the dynamically imported modules
 interface PageModule {

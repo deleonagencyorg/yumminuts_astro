@@ -7,6 +7,8 @@ export interface Props {
   slides: Array<{
     desktop?: string;
     mobile?: string;
+    video?: string;
+    type?: string;
     alt: string;
     title: string;
     subtitle: string;
@@ -53,6 +55,7 @@ function isValidCarouselSlide(slide: unknown): slide is {
   description?: string;
   link?: string;
   url?: string;
+  html?: Props['slides'][number]['html'];
 } {
   if (!slide || typeof slide !== 'object') return false;
 
@@ -60,8 +63,9 @@ function isValidCarouselSlide(slide: unknown): slide is {
   const desktop = normalizeSlideImage(item.desktop);
   const mobile = normalizeSlideImage(item.mobile);
   const video = normalizeSlideImage(item.video);
+  const hasHtml = item.type === 'html' && !!item.html && typeof item.html === 'object';
 
-  return desktop !== '' || mobile !== '' || video !== '';
+  return desktop !== '' || mobile !== '' || video !== '' || hasHtml;
 }
 
 const slides = (Array.isArray(rawSlides) ? rawSlides : [])
@@ -74,7 +78,9 @@ const slides = (Array.isArray(rawSlides) ? rawSlides : [])
     alt: slide.alt || 'Snacks Yummies',
     title: slide.title || '',
     subtitle: slide.subtitle || slide.description || '',
+    description: typeof slide.description === 'string' ? slide.description : '',
     link: slide.link || slide.url || '',
+    html: slide.html,
   }));
 
 const isHorizontal = variant === 'horizontal';
