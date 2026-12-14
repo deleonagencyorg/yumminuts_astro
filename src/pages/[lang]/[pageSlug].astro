@@ -7,6 +7,7 @@ import SEO from '../../components/SEO.astro';
 import RecipeDetail from '../../views/Recipes/Detail/index.astro';
 import { recipeExcerpt } from '../../lib/seo';
 import { getPageByRouteId } from '../../services/api/pages';
+import { getAllRecipes } from '../../services/api/recipes';
 
 // Define the expected structure of the dynamically imported modules
 interface PageModule {
@@ -156,7 +157,7 @@ if (!isRecipeDetail) {
 
 {isRecipeDetail && (
   <MainLayout title={recipeData.title ?? ''} description={recipeExcerpt(recipeData)} image={recipeData.image}>
-    <RecipeDetail currentLang={langCode as Locale} recipeId={recipeId} />
+    <RecipeDetail currentLang={langCode as Locale} recipeId={recipeId} recipe={recipeData} />
   </MainLayout>
 )}
 

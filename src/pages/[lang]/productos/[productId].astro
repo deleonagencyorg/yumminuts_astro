@@ -4,6 +4,8 @@ import { setLocale, type Locale } from '../../../i18n/i18n';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import ProductDetail from '../../../views/Products/Detail/index.astro';
 import { productJsonLd } from '../../../lib/seo';
+import { config } from '../../../i18n/config';
+import { getAllProducts } from '../../../services/api/products';
 
 export async function getStaticPaths() {
   const locales = config.supportedLocales as Locale[];

@@ -5,6 +5,8 @@ import MainLayout from '../../../layouts/MainLayout.astro';
 import SEO from '../../../components/SEO.astro';
 import RecipeDetail from '../../../views/Recipes/Detail/index.astro';
 import { recipeExcerpt } from '../../../lib/seo';
+import { config } from '../../../i18n/config';
+import { getAllRecipes } from '../../../services/api/recipes';
 
 export async function getStaticPaths() {
   const locales = config.supportedLocales as Locale[];
@@ -40,5 +42,5 @@ const pageImage = typeof recipe?.ogImage === 'string'
 ---
 
 <MainLayout title={recipe.title} description={recipeExcerpt(recipe)} image={recipe.image}>
-  <RecipeDetail currentLang={currentLang} recipeId={recipeId} />
+  <RecipeDetail currentLang={currentLang} recipeId={recipeId} recipe={recipe} />
 </MainLayout>
