@@ -35,7 +35,13 @@ export const cmsClient = {
       headers: {
         Authorization: `Bearer ${CMS_TOKEN}`,
         'Content-Type': 'application/json',
-        ...(CMS_ENVIRONMENT ? { 'X-CMS-Environment': CMS_ENVIRONMENT } : {}),
+        // El API exige el sitio en toda petición que nombra un ambiente.
+        ...(CMS_ENVIRONMENT
+          ? {
+              'X-CMS-Environment': CMS_ENVIRONMENT,
+              ...(cmsConfig.siteId ? { 'X-CMS-Site': cmsConfig.siteId } : {}),
+            }
+          : {}),
       },
     });
 
