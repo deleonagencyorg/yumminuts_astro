@@ -3,6 +3,8 @@ import { cmsConfig } from './config';
 
 const CMS_URL = cmsConfig.url;
 const CMS_TOKEN = cmsConfig.token;
+// Clave del ambiente del CMS (p. ej. "staging"). Sin ella, el API responde con producción.
+const CMS_ENVIRONMENT = (import.meta.env.PUBLIC_CMS_ENVIRONMENT as string | undefined)?.trim();
 
 if (!CMS_URL || !CMS_TOKEN) {
   console.warn('Faltan PUBLIC_CMS_URL o PUBLIC_CMS_TOKEN');
@@ -33,6 +35,7 @@ export const cmsClient = {
       headers: {
         Authorization: `Bearer ${CMS_TOKEN}`,
         'Content-Type': 'application/json',
+        ...(CMS_ENVIRONMENT ? { 'X-CMS-Environment': CMS_ENVIRONMENT } : {}),
       },
     });
 
