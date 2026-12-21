@@ -15,6 +15,7 @@ import Categories from '../../../components/common/Categories/index.astro';
 import DiscoverSection from '../../../components/common/DiscoverSection/index.astro';
 import categoriesConfig from '../../../config/categories.json';
 import Breadcrumb from '../../../components/common/Breadcrumb/Breadcrumb.astro';
+import { getAllProducts } from '../../../services/api/products';
 
 
 // Interfaces locales
@@ -51,17 +52,38 @@ interface Product {
   weight?: string[];
 }
 
-const { currentLang, productId } = Astro.props;
+const { currentLang, productId, product: cmsProduct } = Astro.props;
 
-// Obtener datos desde traducciones
-const productsAssets = t('home', { namespace: 'products', locale: currentLang }) || {};
-const commonAssets = t('home.slider', { namespace: 'products', locale: currentLang }) || [];
-const slides = commonAssets;
-const products = t('items', { namespace: 'products', locale: currentLang as Locale }) || [];
+function mediaSrc(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object' && 'url' in value) {
+    return (value as { url?: string }).url || '';
+  }
+  return '';
+}
+
+function toViewProduct(raw: any): Product & { slug?: string; nutrition?: unknown } {
+  return {
+    id: raw?.id || '',
+    name: raw?.name || raw?.title || '',
+    category: raw?.category || '',
+    image: mediaSrc(raw?.image),
+    background_image: raw?.background_image || '',
+    background_color: raw?.backgroundColor || raw?.background_color || '',
+    header_text_color: raw?.headerTextColor || raw?.header_text_color || '#000000',
+    color_button: raw?.colorButton || raw?.color_button || '#000000',
+    sizes: Array.isArray(raw?.sizes) ? raw.sizes : [],
+    available: raw?.available || '',
+    description: raw?.description || '',
+    weight: Array.isArray(raw?.weight) ? raw.weight : [],
+    slug: raw?.slug || raw?.id || '',
+    nutrition: raw?.nutrition,
+  };
+}
+
+const products = (await getAllProducts(currentLang)).map(toViewProduct);
 const stockists = t('stockist', { namespace: 'products', locale: currentLang as Locale }) || [];
-const newsAssets = t('', { namespace: 'news', locale: currentLang }) || {};
 
-// Helper: get category key from a slug (supports es/en)
 function getCategoryKeyFromSlug(slug: string): string | null {
   const cfg = (categoriesConfig as any).categories || [];
   const s = (slug || '').toLowerCase();
@@ -69,7 +91,6 @@ function getCategoryKeyFromSlug(slug: string): string | null {
   return match?.key || null;
 }
 
-// Helper: normalize product.category into our category key
 function normalizeCategory(value: string): string {
   const v = (value || '').toLowerCase();
   if (!v) return '';
@@ -80,47 +101,22 @@ function normalizeCategory(value: string): string {
   return key || '';
 }
 
-// Resolve selected product:
-let product: Product | undefined;
-const categoryKey = getCategoryKeyFromSlug(productId);
-if (categoryKey) {
-  // pick first product of that category
-  product = (products as Product[]).find(p => normalizeCategory(p.category) === categoryKey);
-} else {
-  // match by id or slug (id is used in our JSON)
-  product = (products as Product[]).find((item: any) => item.id === productId || item.slug === productId);
+let product = cmsProduct ? toViewProduct(cmsProduct) : undefined;
+if (!product?.id) {
+  const categoryKey = getCategoryKeyFromSlug(productId);
+  product = categoryKey
+    ? products.find((item) => normalizeCategory(item.category) === categoryKey)
+    : products.find((item) => item.id === productId || item.slug === productId);
 }
 
-
-// Si el producto no existe, lanzar error
-if (!product || Object.keys(product).length === 0) {
+if (!product || !product.id) {
   throw new Error(t('errors.product_not_found', { locale: currentLang }));
 }
 
-// Asegurar que todas las propiedades necesarias existan
-const safeProduct: Product = {
-  id: product.id || '',
-  name: product.name || '',
-  category: product.category || '',
-  image: product.image || '',
-  background_image: product.background_image || '',
-  background_color: product.background_color || '',
-  header_text_color: product.header_text_color || '#000000',
-  color_button: product.color_button || '#000000',
-  sizes: Array.isArray(product.sizes) ? product.sizes : [],
-  available: product.available || '',
-  description: product.description || '',
-  weight: Array.isArray(product.weight) ? product.weight : [],
-  
-};
-
-// Nutrition data
+const safeProduct = product;
 const detailPage = t('detailPage', { namespace: 'products', locale: currentLang as Locale }) || {};
 const nutrition = (product as any)?.nutrition || (detailPage as any)?.nutrition || null;
-
-// Obtener todos los productos como un array
-const productsData = t('items', { locale: currentLang, namespace: 'products' }) || [];
-const allProductsArray = Array.isArray(productsData) ? productsData : [];
+const allProductsArray = products;
 
 // Build categoryCards like Home: first product per category using categories config
 type CatProduct = { id: string; title: string; image: string; bgColor: string; slug?: string };
@@ -270,7 +266,7 @@ const productBenefits = [
     </div>
 
   </section>
-{/* Removed nutsCategories section; categories are not sourced here anymore */}
+  {/* Removed nutsCategories section; categories are not sourced here anymore */}
    <!-- Sección de Productos por Categoría -->
   {categoryCards.length > 0 && (
     <section class="container mx-auto px-4 py-4 bg-white pt-16 reveal-on-scroll opacity-0 translate-y-6 transition-all duration-700 ease-out">
@@ -284,7 +280,7 @@ const productBenefits = [
   )}
 
 
-  <DiscoverSection />
+  <DiscoverSection page="products" />
 </main>
 
 <script>

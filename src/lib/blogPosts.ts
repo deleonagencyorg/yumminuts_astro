@@ -1,4 +1,4 @@
-const mdModules = import.meta.glob('../locales/*/blog/*.md');
+import { getAllNews, type NewsItem } from '../services/api/news';
 
 export interface BlogPost {
   id: string;
@@ -6,8 +6,12 @@ export interface BlogPost {
   title: string;
   summary: string;
   image: string;
+  imageMobile?: string;
   banner?: string;
   preview?: string;
+  previewMobile?: string;
+  gallery?: string[];
+  galleryMobile?: string[];
   content: string;
   author: string;
   published_date: string;
@@ -16,77 +20,50 @@ export interface BlogPost {
   meta_description?: string;
   keywords?: string[];
   schema_json_ld?: Record<string, unknown>;
+  isFeatured?: boolean;
 }
 
 const FALLBACK_IMAGE = 'https://snack.yummiespromociones.com/yumminuts/bgrecipes.png';
 
-function parseLocaleFromPath(path: string): string {
-  const match = path.match(/locales\/([^/]+)\/blog\//);
-  return match?.[1] ?? '';
-}
-
 function toDate(value: string | undefined): number {
   if (!value) return 0;
-  if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(value)) {
-    const [day, month, year] = value.split('/').map(Number);
-    return new Date(year, (month || 1) - 1, day || 1).getTime();
-  }
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-async function loadPostFromPath(path: string, includeContent: boolean): Promise<BlogPost | null> {
-  const mod = (await mdModules[path]()) as {
-    frontmatter?: Record<string, unknown>;
-    compiledContent?: () => Promise<string>;
-  };
-  const fm = mod.frontmatter ?? {};
-
-  if (!fm.id || !fm.slug || !fm.title) return null;
-
-  let content = '';
-  if (includeContent && typeof mod.compiledContent === 'function') {
-    const raw = await mod.compiledContent();
-    content = typeof raw === 'string' ? raw.trim() : '';
-  }
-
-  const preview = fm.preview ? String(fm.preview) : '';
-  const banner = fm.banner ? String(fm.banner) : '';
-
+function mapNewsToPost(item: NewsItem): BlogPost {
+  const image = item.image || FALLBACK_IMAGE;
   return {
-    id: String(fm.id),
-    slug: String(fm.slug),
-    title: String(fm.title),
-    summary: fm.summary
-      ? String(fm.summary)
-      : fm.meta_description
-        ? String(fm.meta_description)
-        : '',
-    image: preview || banner || (fm.image ? String(fm.image) : FALLBACK_IMAGE),
-    banner: banner || preview || undefined,
-    preview: preview || undefined,
-    content,
-    author: fm.author ? String(fm.author) : 'Yummi Nuts',
-    published_date: fm.published_date ? String(fm.published_date) : '',
-    category: fm.category ? String(fm.category) : undefined,
-    meta_title: fm.meta_title ? String(fm.meta_title) : undefined,
-    meta_description: fm.meta_description ? String(fm.meta_description) : undefined,
-    keywords: Array.isArray(fm.keywords) ? fm.keywords.map(String) : undefined,
-    schema_json_ld: fm.schema_json_ld as Record<string, unknown> | undefined,
+    id: item.id,
+    slug: item.slug || item.id,
+    title: item.title,
+    summary: item.excerpt,
+    image,
+    imageMobile: item.imageMobile || image,
+    banner: item.image || undefined,
+    preview: item.image || undefined,
+    previewMobile: item.imageMobile || item.image || undefined,
+    gallery: item.gallery ?? [],
+    galleryMobile: item.galleryMobile ?? [],
+    content: item.content,
+    author: item.author || 'Yummi Nuts',
+    published_date: item.published_date,
+    category: item.category || undefined,
+    meta_title: item.title,
+    meta_description: item.excerpt || undefined,
+    isFeatured: item.isFeatured,
   };
 }
 
 export async function getBlogPostsForLocale(
   locale: string,
-  includeContent = false
+  _includeContent = false
 ): Promise<BlogPost[]> {
-  const posts: BlogPost[] = [];
-
-  for (const path in mdModules) {
-    if (parseLocaleFromPath(path) !== locale) continue;
-    const post = await loadPostFromPath(path, includeContent);
-    if (post) posts.push(post);
-  }
-
-  return posts.sort((a, b) => toDate(b.published_date) - toDate(a.published_date));
+  const news = await getAllNews(locale);
+  return news
+    .map(mapNewsToPost)
+    .sort((a, b) => {
+      if (Boolean(a.isFeatured) !== Boolean(b.isFeatured)) return a.isFeatured ? -1 : 1;
+      return toDate(b.published_date) - toDate(a.published_date);
+    });
 }
