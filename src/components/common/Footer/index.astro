@@ -5,6 +5,7 @@ import { logos } from '../../../config/assets';
 import './styles.css';
 import Skeleton from './Skeleton.astro';
 import LazyImage from '../LazyImage.astro';
+import Flag from './Flag.astro';
 import { getFooterLabels, getFooterLinks } from '../../../services/api/footer';
 import { getSocialMediaLinks } from '../../../services/api/social-media';
 
@@ -131,27 +132,27 @@ const logoYumminuts = 'https://snack.yummiespromociones.com/SnacksyummiesAssets/
           </div>
               <ul class="grid grid-cols-2 font-sans gap-4 md:gap-2 text-sm md:text-lg justify-items-center md:grid-cols-1 justify-items-center md:justify-items-start [&>li]:whitespace-nowrap">
               <li class="flex items-center gap-2">
-              <img src="https://snack.yummiespromociones.com/SnacksyummiesAssets/gt.webp" alt="Guatemala" class="w-4 h-4 md:w-5 md:h-4 object-contain">
+              <Flag code="gt" label="Guatemala" />
               <a href="tel:+50225027050" class="hover:underline hover:text-blue">(+502) 2502-7050</a>
             </li>
             <li class="flex items-center gap-2">
-              <img src="https://snack.yummiespromociones.com/SnacksyummiesAssets/sv.webp" alt="El Salvador" class="w-4 h-4 md:w-5 md:h-4 object-contain">
+              <Flag code="sv" label="El Salvador" />
               <a href="tel:+50325108300" class="hover:underline hover:text-blue">(+503) 2510-8300</a>
             </li>
             <li class="flex items-center gap-2">
-              <img src="https://snack.yummiespromociones.com/SnacksyummiesAssets/hn.webp" alt="Honduras" class="w-4 h-4 md:w-5 md:h-4 object-contain">
+              <Flag code="hn" label="Honduras" />
               <a href="tel:+50422753370" class="hover:underline hover:text-blue">(+504) 2275-3370</a>
             </li>
             <li class="flex items-center gap-2">
-              <img src="https://snack.yummiespromociones.com/SnacksyummiesAssets/ni.webp" alt="Nicaragua" class="w-4 h-4 md:w-5 md:h-4 object-contain">
+              <Flag code="ni" label="Nicaragua" />
               <a href="tel:+50522557480" class="hover:underline hover:text-blue">(+505) 2255-7480</a>
             </li>
             <li class="flex items-center gap-2">
-              <img src="https://snack.yummiespromociones.com/SnacksyummiesAssets/cr.webp" alt="Costa Rica" class="w-4 h-4 md:w-5 md:h-4 object-contain"  >
+              <Flag code="cr" label="Costa Rica" />
               <a href="tel:+50622710665" class="hover:underline hover:text-blue">(+506) 2271-0665</a>
             </li>
             <li class="flex items-center gap-2">
-              <img src="https://snack.yummiespromociones.com/SnacksyummiesAssets/do.webp" alt="República Dominicana" class="w-4 h-4 md:w-5 md:h-4 object-contain"  >
+              <Flag code="do" label="República Dominicana" />
               <a href="tel:+18092731042" class="hover:underline hover:text-blue">(+1) 809-273-1042</a>
             </li>
           </ul>
