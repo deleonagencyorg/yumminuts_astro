@@ -5,7 +5,7 @@ import BlogCard from '../../components/blog/BlogCard.astro';
 import BlogCardSkeleton from '../../components/blog/BlogCardSkeleton.astro';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
 import { fade } from 'astro:transitions';
-import { getBlogPostsForLocale } from '../../lib/blogPosts';
+import { getBlogCardImages, getBlogPostsForLocale } from '../../lib/blogPosts';
 
 export interface Props {
   currentLang: Locale;
@@ -25,6 +25,16 @@ function estimateReadMinutes(text: string): number {
 const noPostsText = currentLang === 'es' ? 'No hay entradas disponibles por el momento.' : 'No posts available at this time.';
 const morePosts = blogPosts.slice(1);
 const showLatestNews = morePosts.length > 0;
+const featured = blogPosts[0];
+const featuredImages = featured ? getBlogCardImages(featured) : null;
+
+function formatPublished(value: string): string {
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) return '';
+  return new Intl.DateTimeFormat(currentLang === 'es' ? 'es' : 'en', {
+    dateStyle: 'medium',
+  }).format(new Date(time));
+}
 ---
 
 <Layout
@@ -58,19 +68,24 @@ const showLatestNews = morePosts.length > 0;
               <!-- Imagen destacada -->
               <div class="w-full">
                 <div class="relative overflow-hidden rounded-2xl w-full aspect-[4/3]">
-                  <img src={blogPosts[0].image} alt={blogPosts[0].title} class="w-full h-full object-cover" />
+                  <img src={featuredImages?.image} alt={blogPosts[0].title} class="hidden md:block w-full h-full object-cover" />
+                  <img src={featuredImages?.imageMobile} alt={blogPosts[0].title} class="md:hidden w-full h-full object-cover" />
                 </div>
               </div>
 
               <!-- Contenido -->
               <div class="w-full">
                 <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                  <span class="inline-flex items-center gap-1">
-                    <span class="h-2 w-2 rounded-full bg-gray-300 inline-block"></span>
-                    {currentLang === 'es' ? 'Undécima Edición' : 'Eleventh Edition'}
-                  </span>
-                  <span>•</span>
-                  <span>{currentLang === 'es' ? 'Hace 15 minutos' : '15 minutes ago'}</span>
+                  {featured?.category && (
+                    <span class="inline-flex items-center gap-1">
+                      <span class="h-2 w-2 rounded-full bg-gray-300 inline-block"></span>
+                      {featured.category}
+                    </span>
+                  )}
+                  {featured?.category && formatPublished(featured.published_date) && <span>•</span>}
+                  {formatPublished(featured?.published_date || '') && (
+                    <span>{formatPublished(featured?.published_date || '')}</span>
+                  )}
                 </div>
                 <h2 class="font-heading text-2xl md:text-4xl font-bold text-black leading-tight mb-3">
                   {blogPosts[0].title}
@@ -81,7 +96,11 @@ const showLatestNews = morePosts.length > 0;
                 <div class="flex items-center gap-3 text-sm">
                   <span class="text-red-600 font-semibold">{currentLang === 'es' ? 'Nuevo' : 'New'}</span>
                   <span>•</span>
-                  <span class="text-gray-500">{currentLang === 'es' ? '5 minutos de lectura' : '5 min read'}</span>
+                  <span class="text-gray-500">
+                    {currentLang === 'es'
+                      ? `${estimateReadMinutes(featured?.content || featured?.summary || '')} minutos de lectura`
+                      : `${estimateReadMinutes(featured?.content || featured?.summary || '')} min read`}
+                  </span>
                 </div>
               </div>
             </div>
@@ -101,7 +120,8 @@ const showLatestNews = morePosts.length > 0;
                     <div class="w-1/2 md:w-1/4 flex-shrink-0 snap-start">
                       <BlogCard 
                         id={post.id}
-                        image={post.image}
+                        image={getBlogCardImages(post).image}
+                        imageMobile={getBlogCardImages(post).imageMobile}
                         title={post.title}
                         slug={post.slug || post.id}
                         summary={post.summary}

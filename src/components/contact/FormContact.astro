@@ -3,24 +3,23 @@
 import { getLocale } from '../../i18n/i18n';
 import type { Locale } from '../../i18n/i18n';
 import SuccessModal from '../common/SuccessModal.astro';
-
-// Import locale files statically
-import contactEs from '../../locales/es/contact.json';
-import contactEn from '../../locales/en/contact.json';
+import type { ContactFormView } from '../../services/api/contact';
 
 interface Props {
   currentLang?: Locale;
+  form?: ContactFormView;
 }
 
-const { currentLang } = Astro.props;
+const { currentLang, form: formProp } = Astro.props;
 
-// Get current locale if not provided
 const locale = currentLang || getLocale(Astro.url);
 
-// Get contact data from locale
-const contact = locale === 'es' ? contactEs : contactEn;
+const form = formProp;
+if (!form?.contactReason?.label) {
+  throw new Error('CMS contact form required');
+}
 
-// Get localized labels for fields not in contact.json
+// Get localized labels for fields not in CMS form config
 const countryLabel = locale === 'es' ? 'País' : 'Country';
 const departmentLabel = locale === 'es' ? 'Departamento/Estado' : 'Department/State';
 const cityLabel = locale === 'es' ? 'Ciudad' : 'City';
@@ -29,7 +28,7 @@ const departmentPlaceholder = locale === 'es' ? 'Primero selecciona un país' : 
 const contactReasonPlaceholder = locale === 'es' ? 'Selecciona el tipo de consulta' : 'Select the type of inquiry';
 const writeCountryPlaceholder = locale === 'es' ? 'ESCRIBE TU PAÍS' : 'WRITE YOUR COUNTRY';
 const writeCityPlaceholder = locale === 'es' ? 'ESCRIBE TU CIUDAD' : 'WRITE YOUR CITY';
-const messagePlaceholder = contact.form.message.placeholder;
+const messagePlaceholder = form.message.placeholder;
 
 // Get API configuration from environment variables
 const apiHost = import.meta.env.PUBLIC_CONTACT_API_HOST || 'https://api-crm.yummiespromociones.com/api';
@@ -139,7 +138,7 @@ const options = dynamicOptions[locale];
         <!-- Contact Reason Dropdown -->
         <div class="flex-1">
           <label class="block font-rockeby font-bold text-primary text-base uppercase mb-2.5">
-            {contact.form.contactReason.label} *
+            {form.contactReason.label} *
           </label>
           <select 
             name="contactReason" 
@@ -216,13 +215,13 @@ const options = dynamicOptions[locale];
         <!-- Name -->
         <div class="flex-1">
           <label class="block font-rockeby font-bold text-primary text-base uppercase mb-2.5">
-            {contact.form.fullName.label} *
+            {form.fullName.label} *
           </label>
           <input 
             type="text" 
             name="name" 
             required
-            placeholder={contact.form.fullName.placeholder}
+            placeholder={form.fullName.placeholder}
             class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-full bg-transparent placeholder:text-primary placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
           />
         </div>
@@ -233,13 +232,13 @@ const options = dynamicOptions[locale];
         <!-- Email -->
         <div class="flex-1">
           <label class="block font-rockeby font-bold text-primary text-base uppercase mb-2.5">
-            {contact.form.email.label} *
+            {form.email.label} *
           </label>
           <input 
             type="email" 
             name="email" 
             required
-            placeholder={contact.form.email.placeholder}
+            placeholder={form.email.placeholder}
             class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-full bg-transparent placeholder:text-primary placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
           />
         </div>
@@ -247,12 +246,12 @@ const options = dynamicOptions[locale];
         <!-- Phone -->
         <div class="flex-1">
           <label class="block font-rockeby font-bold text-primary text-base uppercase mb-2.5">
-            {contact.form.phone.label}
+            {form.phone.label}
           </label>
           <input 
             type="number" 
             name="phone" 
-            placeholder={contact.form.phone.placeholder}
+            placeholder={form.phone.placeholder}
             class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-full bg-transparent placeholder:text-primary placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
           />
         </div>
@@ -261,13 +260,13 @@ const options = dynamicOptions[locale];
       <!-- Fila para comentario -->
       <div class="flex flex-col gap-2.5">
         <label class="block font-rockeby font-bold text-primary text-base uppercase">
-          {contact.form.message.label} *
+          {form.message.label} *
         </label>
         <textarea 
           name="message" 
           required
           rows="4"
-          placeholder={contact.form.message.placeholder}
+          placeholder={form.message.placeholder}
           class="w-full font-rockeby font-bold text-primary text-lg uppercase px-3 py-2 border-[1.5px] border-primary rounded-[30px] bg-transparent placeholder:text-primary placeholder:opacity-60 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all resize-none"
         ></textarea>
       </div>
@@ -284,7 +283,7 @@ const options = dynamicOptions[locale];
           id="submitButton"
           class="w-full bg-primary border-[1.5px] border-skyblue font-rockeby font-bold text-white text-2xl uppercase py-2 px-4 rounded-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 transition-all"
         >
-          {contact.form.submit}
+          {form.submit}
         </button>
       </div>
     </form>

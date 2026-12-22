@@ -1,9 +1,11 @@
 ---
-import { routesConfig, getRouteById } from '../../config/routes';
-import { setLocale, t, type Locale } from '../../i18n/i18n';
+// src/pages/[lang]/index.astro
+import { getRouteById } from '../../config/routes';
+import { setLocale, type Locale } from '../../i18n/i18n';
 import MainLayout from '../../layouts/MainLayout.astro';
-// Importa el componente de contenido directamente
+import SEO from '../../components/SEO.astro';
 import HomePageContent from '../../views/Home/index.astro';
+import { getPageByRouteId } from '../../services/api/pages';
 
 export async function getStaticPaths() {
   const homeRoute = getRouteById('home');
@@ -18,26 +20,25 @@ const { lang } = Astro.params as { lang: Locale };
 setLocale(lang);
 
 const homeRoute = getRouteById('home');
-if (!homeRoute) {
-  // Manejar el caso en que la ruta 'home' no esté definida, aunque getStaticPaths debería prevenir esto.
-  // Podrías redirigir a 404 o mostrar un error.
-  throw new Error("Home route configuration is missing.");
-}
+if (!homeRoute) throw new Error("Home route configuration is missing.");
 
-const pageTitle = homeRoute.metaTitleKey ? t(homeRoute.metaTitleKey) : 'Home';
-const pageDescription = homeRoute.metaDescriptionKey ? t(homeRoute.metaDescriptionKey) : '';
+const page = await getPageByRouteId('home', lang);
 
-const ContentComponent = HomePageContent; // Asignación directa para la página de inicio
-
-// SEO Keywords based on language
-const seoKeywords = lang === 'es' 
-  ? 'snacks centroamérica, taqueritos, zambos, ranchitas,  snacks honduras, snacks guatemala, marca líder snacks, snacks yummies'
-  : 'central america snacks, honduras snacks, guatemala snacks, leading snack brand, snacks yummies, taqueritos, zambos, ranchitas';
+const pageTitle = page?.metaTitle || page?.title || '';
+const pageDescription = page?.metaDescription || page?.excerpt || '';
+const pageImage = page?.ogImage?.seoUrl ?? page?.ogImage?.originalUrl ?? '';
 ---
+
 <MainLayout title={pageTitle} description={pageDescription}>
   <Fragment slot="head">
-    <!-- SEO Meta Tags -->
-    <meta name="keywords" content={seoKeywords}>
+    <SEO
+      currentLang={lang}
+      title={page?.ogTitle || pageTitle}
+      description={page?.ogDescription || pageDescription}
+      canonicalUrl={`https://yumminuts.com/${lang}`}
+      imageUrl={pageImage}
+    />
+    <meta name="keywords" content={page?.metaKeywords || ''}>
     <meta name="author" content="Yummi Nuts">
     <link
       rel="preload"
@@ -73,7 +74,7 @@ const seoKeywords = lang === 'es'
       ],
       "sameAs": [
         "https://www.facebook.com/yummi.nuts/",
-        "https://www.instagram.com/yummi.nuts/",
+        "https://www.instagram.com/yummi.nuts/"
       ],
       "contactPoint": {
         "@type": "ContactPoint",
@@ -89,7 +90,7 @@ const seoKeywords = lang === 'es'
         "addressCountry": "Honduras"
       }
     })}></script>
-    
+
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -117,6 +118,6 @@ const seoKeywords = lang === 'es'
       ]
     })}></script>
   </Fragment>
-  <ContentComponent />
+  <HomePageContent cmsBanners={page?.banners ?? null} />
 </MainLayout>
 

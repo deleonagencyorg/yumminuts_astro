@@ -6,7 +6,8 @@ import BlogCard from '../../../components/blog/BlogCard.astro';
 import BlogDetailSkeleton from '../../../components/blog/BlogDetailSkeleton.astro';
 import { fade, slide } from 'astro:transitions';
 import LazyImage from '../../../components/common/LazyImage.astro';
-import type { BlogPost } from '../../../lib/blogPosts';
+import ImageCarousel from '../../../components/blog/ImageCarousel.astro';
+import { getBlogCardImages, type BlogPost } from '../../../lib/blogPosts';
 import {
   formatMarkdownHtml,
   promoteBlogQuestionsToH2,
@@ -23,6 +24,8 @@ interface Props {
     title: string;
     summary: string;
     image: string;
+    imageMobile?: string;
+    preview?: string;
     published_date: string;
   }>;
   isLoading?: boolean;
@@ -41,8 +44,10 @@ const suggestedPosts = allBlogPosts
 const readMoreTitle = currentLang === 'es' ? 'Otras Noticias' : 'Other News';
 const pageTitle = blogPost.meta_title || blogPost.title;
 const pageDescription = blogPost.meta_description || blogPost.summary || '';
-const desktopImage = blogPost.banner || blogPost.preview || blogPost.image;
-const mobileImage = blogPost.preview || blogPost.banner || blogPost.image;
+const desktopImage = blogPost.banner || blogPost.image;
+const mobileImage = blogPost.imageMobile || blogPost.banner || blogPost.image;
+const desktopSlides = blogPost.gallery ?? [];
+const mobileSlides = blogPost.galleryMobile?.length ? blogPost.galleryMobile : desktopSlides;
 
 const blogDetailClasses = {
   h2: 'font-heading text-2xl md:text-3xl font-bold text-black mt-10 mb-4',
@@ -103,6 +108,13 @@ const formattedContent = hasVisibleBlogContent(normalizedContent)
             />
           </div>
 
+          {(desktopSlides.length > 0 || mobileSlides.length > 0) && (
+            <div class="mb-8">
+              <ImageCarousel class="md:hidden" slides={mobileSlides} alt={blogPost.title} />
+              <ImageCarousel class="hidden md:block" slides={desktopSlides.length ? desktopSlides : mobileSlides} alt={blogPost.title} />
+            </div>
+          )}
+
           {formattedContent && (
             <div
               class="blog-content max-w-none my-8 text-md md:text-lg"
@@ -120,7 +132,8 @@ const formattedContent = hasVisibleBlogContent(normalizedContent)
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mx-auto max-w-7xl">
               {suggestedPosts.map((post) => (
                 <BlogCard
-                  image={post.image}
+                  image={getBlogCardImages(post).image}
+                  imageMobile={getBlogCardImages(post).imageMobile}
                   title={post.title}
                   id={post.id}
                   slug={post.slug || post.id}

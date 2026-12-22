@@ -206,6 +206,12 @@ body {
   height: 100% !important;
 }
 
+.swiper-slide .banner-html-overlay img {
+  width: auto !important;
+  height: auto !important;
+  max-height: 40vh;
+}
+
 .swiper-slide > a,
 .swiper-slide > div {
   width: 100%;
