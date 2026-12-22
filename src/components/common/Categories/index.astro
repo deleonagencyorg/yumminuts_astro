@@ -12,21 +12,23 @@ export interface Props {
   title?: string;
   /** Si es true, muestra todos los productos en el carrusel (home). Por defecto solo 4. */
   showAll?: boolean;
+  lang?: Locale;
 }
 
-import { getLocale } from '../../../i18n/i18n';
+import { getLocale, type Locale } from '../../../i18n/i18n';
 
 const {
   products = [],
   title = 'Productos',
   showAll = false,
+  lang,
 } = Astro.props;
 
 const instanceId = `categories-${Math.random().toString(36).slice(2)}`;
 
 const displayProducts = showAll ? products : products.slice(0, 4);
 
-const currentLang = getLocale();
+const currentLang = lang || getLocale();
 function slugify(input: string): string {
   return (input || '')
     .normalize('NFD')
@@ -41,7 +43,7 @@ function productHref(p: Product): string {
   // prefer p.slug if exists via any prop; fallback id/title
   const anyP = p as any;
   const slug = anyP.slug || p.id || slugify(p.title);
-  return `/${lang}/${seg}/${slug}`;
+  return `/${lang}/${seg}/${slug}/`;
 }
 ---
 
