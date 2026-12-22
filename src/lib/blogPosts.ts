@@ -31,8 +31,26 @@ function toDate(value: string | undefined): number {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
+function usableImage(value?: string): string {
+  return value?.trim() || '';
+}
+
+export function getBlogCardImages(post: {
+  preview?: string;
+  image: string;
+  imageMobile?: string;
+}): { image: string; imageMobile: string } {
+  const preview = usableImage(post.preview);
+  const image = usableImage(post.image) || FALLBACK_IMAGE;
+  return {
+    image: preview || image,
+    imageMobile: preview || usableImage(post.imageMobile) || image,
+  };
+}
+
 function mapNewsToPost(item: NewsItem): BlogPost {
   const image = item.image || FALLBACK_IMAGE;
+  const preview = usableImage(item.previewImage) || undefined;
   return {
     id: item.id,
     slug: item.slug || item.id,
@@ -41,8 +59,8 @@ function mapNewsToPost(item: NewsItem): BlogPost {
     image,
     imageMobile: item.imageMobile || image,
     banner: item.image || undefined,
-    preview: item.image || undefined,
-    previewMobile: item.imageMobile || item.image || undefined,
+    preview,
+    previewMobile: preview,
     gallery: item.gallery ?? [],
     galleryMobile: item.galleryMobile ?? [],
     content: item.content,

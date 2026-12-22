@@ -5,7 +5,7 @@ import BlogCard from '../../components/blog/BlogCard.astro';
 import BlogCardSkeleton from '../../components/blog/BlogCardSkeleton.astro';
 import Breadcrumb from '../../components/common/Breadcrumb/Breadcrumb.astro';
 import { fade } from 'astro:transitions';
-import { getBlogPostsForLocale } from '../../lib/blogPosts';
+import { getBlogCardImages, getBlogPostsForLocale } from '../../lib/blogPosts';
 
 export interface Props {
   currentLang: Locale;
@@ -26,6 +26,7 @@ const noPostsText = currentLang === 'es' ? 'No hay entradas disponibles por el m
 const morePosts = blogPosts.slice(1);
 const showLatestNews = morePosts.length > 0;
 const featured = blogPosts[0];
+const featuredImages = featured ? getBlogCardImages(featured) : null;
 
 function formatPublished(value: string): string {
   const time = Date.parse(value);
@@ -67,7 +68,8 @@ function formatPublished(value: string): string {
               <!-- Imagen destacada -->
               <div class="w-full">
                 <div class="relative overflow-hidden rounded-2xl w-full aspect-[4/3]">
-                  <img src={blogPosts[0].image} alt={blogPosts[0].title} class="w-full h-full object-cover" />
+                  <img src={featuredImages?.image} alt={blogPosts[0].title} class="hidden md:block w-full h-full object-cover" />
+                  <img src={featuredImages?.imageMobile} alt={blogPosts[0].title} class="md:hidden w-full h-full object-cover" />
                 </div>
               </div>
 
@@ -118,8 +120,8 @@ function formatPublished(value: string): string {
                     <div class="w-1/2 md:w-1/4 flex-shrink-0 snap-start">
                       <BlogCard 
                         id={post.id}
-                        image={post.image}
-                        imageMobile={post.previewMobile || post.imageMobile}
+                        image={getBlogCardImages(post).image}
+                        imageMobile={getBlogCardImages(post).imageMobile}
                         title={post.title}
                         slug={post.slug || post.id}
                         summary={post.summary}

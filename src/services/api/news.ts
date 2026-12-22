@@ -14,6 +14,7 @@ interface CmsNewsRaw {
   subtitle?: string;
   image?: string;
   imageMobile?: string;
+  previewImage?: string;
   gallery?: string[];
   galleryMobile?: string[];
   content?: string;
@@ -24,7 +25,6 @@ interface CmsNewsRaw {
   publishedAt?: string | null;
   isPublished: boolean;
   isFeatured: boolean;
-  category?: string;
   languageCode: string;
   brands?: CmsNewsBrand[];
   createdAt: string;
@@ -45,6 +45,7 @@ export interface NewsItem {
   excerpt: string;
   image: string;
   imageMobile: string;
+  previewImage: string;
   gallery: string[];
   galleryMobile: string[];
   author: string;
@@ -62,6 +63,7 @@ function mapNews(item: CmsNewsRaw): NewsItem {
     excerpt: item.excerpt || '',
     image: item.image || '',
     imageMobile: item.imageMobile || item.image || '',
+    previewImage: item.previewImage?.trim() || '',
     gallery: item.gallery ?? [],
     galleryMobile: item.galleryMobile ?? [],
     author: item.author || '',
