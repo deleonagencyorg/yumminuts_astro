@@ -7,7 +7,7 @@ import BlogDetailSkeleton from '../../../components/blog/BlogDetailSkeleton.astr
 import { fade, slide } from 'astro:transitions';
 import LazyImage from '../../../components/common/LazyImage.astro';
 import ImageCarousel from '../../../components/blog/ImageCarousel.astro';
-import type { BlogPost } from '../../../lib/blogPosts';
+import { getBlogCardImages, type BlogPost } from '../../../lib/blogPosts';
 import {
   formatMarkdownHtml,
   promoteBlogQuestionsToH2,
@@ -25,6 +25,7 @@ interface Props {
     summary: string;
     image: string;
     imageMobile?: string;
+    preview?: string;
     published_date: string;
   }>;
   isLoading?: boolean;
@@ -43,8 +44,8 @@ const suggestedPosts = allBlogPosts
 const readMoreTitle = currentLang === 'es' ? 'Otras Noticias' : 'Other News';
 const pageTitle = blogPost.meta_title || blogPost.title;
 const pageDescription = blogPost.meta_description || blogPost.summary || '';
-const desktopImage = blogPost.banner || blogPost.preview || blogPost.image;
-const mobileImage = blogPost.previewMobile || blogPost.preview || blogPost.banner || blogPost.image;
+const desktopImage = blogPost.banner || blogPost.image;
+const mobileImage = blogPost.imageMobile || blogPost.banner || blogPost.image;
 const desktopSlides = blogPost.gallery ?? [];
 const mobileSlides = blogPost.galleryMobile?.length ? blogPost.galleryMobile : desktopSlides;
 
@@ -131,8 +132,8 @@ const formattedContent = hasVisibleBlogContent(normalizedContent)
             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mx-auto max-w-7xl">
               {suggestedPosts.map((post) => (
                 <BlogCard
-                  image={post.image}
-                  imageMobile={post.imageMobile}
+                  image={getBlogCardImages(post).image}
+                  imageMobile={getBlogCardImages(post).imageMobile}
                   title={post.title}
                   id={post.id}
                   slug={post.slug || post.id}
